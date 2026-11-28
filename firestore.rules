@@ -1,0 +1,38 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ▼▼▼ Tu email de Google (el mismo que en config.js → ORGANIZA)
+    function organiza() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email in ['nalvarez102@gmail.com'];
+    }
+
+    // Cada votación (por ejemplo "disfraz") guarda si está abierta.
+    // Si el documento todavía no existe, la votación se considera abierta.
+    function abierta(vid) {
+      return !exists(/databases/$(database)/documents/votaciones/$(vid))
+        || get(/databases/$(database)/documents/votaciones/$(vid)).data.abierta == true;
+    }
+
+    match /votaciones/{vid} {
+      allow read: if true;
+      allow write: if organiza();
+
+      // Un voto por dispositivo: el id del documento es el usuario anónimo.
+      // Se puede cambiar el voto mientras la votación esté abierta.
+      match /votos/{uid} {
+        allow read: if true;
+        allow create, update: if request.auth != null
+          && request.auth.uid == uid
+          && abierta(vid)
+          && request.resource.data.keys().hasOnly(['c', 'hora'])
+          && request.resource.data.c is int
+          && request.resource.data.c >= 0 && request.resource.data.c < 30
+          && request.resource.data.hora == request.time;
+        allow delete: if organiza();
+      }
+    }
+  }
+}

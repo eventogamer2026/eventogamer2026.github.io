@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mejor disfraz de Halloween</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Creepster&family=Sora:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+<main class="band">
+  <div class="top">
+    <div>
+      <h1>Mejor disfraz de Halloween</h1>
+      <p class="sub" id="sub">Tocá el disfraz que más te gustó.</p>
+    </div>
+    <div class="links" style="align-items:center">
+      <span class="estado" id="estado">Votación abierta</span>
+      <span class="total" id="total">0 votos</span>
+    </div>
+  </div>
+  <div class="wrap">
+    <section class="grid" id="grid" aria-label="Disfraces"></section>
+    <aside class="side">
+      <div class="qr">
+        <div id="qr"></div>
+        <b>Escaneá y votá</b>
+        <span>Un voto por celular</span>
+      </div>
+      <div class="msg" id="msg">Conectando con la votación…</div>
+      <div class="links">
+        <a class="btn" id="mode" href="#pantalla">Modo pantalla</a>
+      </div>
+      <div class="org" id="org" hidden>
+        <button class="btn" id="login">Entrar como organizador</button>
+        <div class="links" id="orgBtns" hidden>
+          <button class="btn" id="toggle">Cerrar votación</button>
+          <button class="btn" id="reset">Reiniciar votos</button>
+          <button class="btn" id="logout">Salir</button>
+        </div>
+      </div>
+    </aside>
+  </div>
+</main>
+<div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgt">
+  <div><p id="dlgt">¿Borrar todos los votos y empezar de cero?</p>
+  <div class="links"><button class="btn" id="yes">Sí, borrar</button><button class="btn" id="no">Cancelar</button></div></div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getAuth, signInAnonymously, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { firebaseConfig, ORGANIZA, DISFRACES } from "./config.js";
+
+const VOTACION = "disfraz";
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const HUES = ["#ff7a1a","#9b5de5","#43d9ad","#f15bb5","#ffd23f","#4cc9f0","#ff595e"];
+const ghost = i => `<svg viewBox="0 0 120 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <rect width="120" height="160" fill="#24142f"/><circle cx="92" cy="30" r="16" fill="${HUES[i % 7]}" opacity=".35"/>
+  <ellipse cx="60" cy="140" rx="34" ry="6" fill="#0006"/>
+  <path d="M30 132V70a30 30 0 0 1 60 0v62l-10-8-10 8-10-8-10 8-10-8z" fill="#f3ead8"/>
+  <path d="M84 70v54l6 8V70a30 30 0 0 0-22-29 30 30 0 0 1 16 29z" fill="#d8cbb4"/>
+  <ellipse cx="50" cy="76" rx="5" ry="7" fill="#170d22"/><ellipse cx="70" cy="76" rx="5" ry="7" fill="#170d22"/>
+  <text x="60" y="112" text-anchor="middle" font-family="Sora,sans-serif" font-weight="800" font-size="20" fill="${HUES[i % 7]}">${i+1}</text></svg>`;
+
+const grid = $("grid"), msg = $("msg");
+let counts = DISFRACES.map(() => 0), myVote = null, myId = null, isOrg = false, abierta = true, busy = false, voteIds = [];
+const isScreen = () => location.hash === "#pantalla";
+
+grid.innerHTML = DISFRACES.map((p, i) => `<button class="c" data-i="${i}" aria-pressed="false">
+  <span class="ph">${ghost(i)}<img src="${esc(p.foto)}" alt="Disfraz de ${esc(p.nombre)}" loading="lazy" onerror="this.remove()"></span>
+  <span class="info"><span class="row"><span class="name">${esc(p.nombre)}</span><span class="n">0</span></span>
+  <span class="bar"><i></i></span></span></button>`).join("");
+
+// QR con la dirección de esta página (sin el #pantalla)
+const url = location.origin + location.pathname;
+try { new QRCode($("qr"), { text: url, width: 512, height: 512, colorDark: "#170d22", colorLight: "#f3ead8", correctLevel: QRCode.CorrectLevel.M }); } catch (e) {}
+
+function status(){
+  if (!myId) return;
+  if (isScreen()){ msg.className = "msg"; msg.textContent = abierta ? "Resultados en vivo." : "Votación cerrada. Estos son los resultados finales."; return; }
+  if (!abierta){ msg.className = "msg"; msg.textContent = myVote === null ? "La votación está cerrada." : `La votación cerró. Tu voto fue para ${DISFRACES[myVote].nombre}.`; return; }
+  msg.className = myVote === null ? "msg" : "msg ok";
+  msg.textContent = myVote === null ? "Todavía no votaste." : `Votaste a ${DISFRACES[myVote].nombre}. Tocá otro disfraz si querés cambiar.`;
+}
+
+function render(){
+  const screen = isScreen();
+  document.body.classList.toggle("screen", screen);
+  $("mode").textContent = screen ? "Modo votar" : "Modo pantalla";
+  $("mode").href = screen ? "#votar" : "#pantalla";
+  $("sub").textContent = screen ? "Resultados en vivo. Escaneá el código para votar desde tu celular." : "Tocá el disfraz que más te gustó.";
+  $("org").hidden = !screen;
+  $("estado").textContent = abierta ? "Votación abierta" : "Votación cerrada";
+  $("estado").classList.toggle("cerrada", !abierta);
+  $("toggle").textContent = abierta ? "Cerrar votación" : "Reabrir votación";
+  const total = counts.reduce((a, b) => a + b, 0), max = Math.max(...counts);
+  $("total").textContent = total === 1 ? "1 voto" : total + " votos";
+  grid.querySelectorAll(".c").forEach(el => {
+    const i = +el.dataset.i, n = counts[i], lead = max > 0 && n === max;
+    el.querySelector(".n").textContent = n;
+    el.querySelector(".bar i").style.width = (total ? n / total * 100 : 0) + "%";
+    el.classList.toggle("mine", !screen && myVote === i);
+    el.classList.toggle("lead", lead);
+    el.setAttribute("aria-pressed", myVote === i);
+    el.setAttribute("aria-label", `${DISFRACES[i].nombre}: ${n} votos`);
+    el.disabled = screen || !myId || !abierta;
+    el.querySelectorAll(".tag,.crown").forEach(t => t.remove());
+    const ph = el.querySelector(".ph");
+    if (!screen && myVote === i) ph.insertAdjacentHTML("beforeend", '<span class="tag">Tu voto</span>');
+    if (lead) ph.insertAdjacentHTML("beforeend", `<span class="crown">${abierta ? "Va ganando" : "Ganador"}</span>`);
+  });
+  status();
+}
+addEventListener("hashchange", render);
+render();
+
+if (String(firebaseConfig.apiKey).includes("PEGAR")){
+  msg.textContent = "Falta conectar la base de datos: completá config.js con los datos de Firebase.";
+} else {
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app), auth = getAuth(app);
+  const votos = collection(db, "votaciones", VOTACION, "votos");
+  const votacion = doc(db, "votaciones", VOTACION);
+  let started = false;
+
+  onAuthStateChanged(auth, u => {
+    if (!u){ signInAnonymously(auth).catch(() => { msg.textContent = "No se pudo conectar. Revisá que el acceso anónimo esté activado en Firebase."; }); return; }
+    myId = u.uid;
+    isOrg = !u.isAnonymous && u.email === ORGANIZA;
+    $("login").hidden = isOrg; $("orgBtns").hidden = !isOrg;
+    if (!started){
+      started = true;
+      onSnapshot(votacion, s => { abierta = !s.exists() || s.data().abierta !== false; render(); });
+      onSnapshot(votos, snap => {
+        counts = DISFRACES.map(() => 0); myVote = null; voteIds = [];
+        snap.forEach(d => {
+          voteIds.push(d.id);
+          const c = d.data().c;
+          if (Number.isInteger(c) && c >= 0 && c < DISFRACES.length){ counts[c]++; if (d.id === myId) myVote = c; }
+        });
+        render();
+      }, () => { msg.textContent = "No se pudieron leer los votos. Revisá las reglas de Firestore."; });
+    }
+    render();
+  });
+
+  grid.addEventListener("click", async e => {
+    const el = e.target.closest(".c");
+    if (!el || !myId || busy || !abierta) return;
+    const i = +el.dataset.i;
+    if (i === myVote) return;
+    busy = true; msg.className = "msg"; msg.textContent = "Guardando tu voto…";
+    try { await setDoc(doc(votos, myId), { c: i, hora: serverTimestamp() }); }
+    catch (err){ msg.textContent = "No se pudo guardar el voto. Probá de nuevo."; }
+    busy = false;
+  });
+
+  $("login").addEventListener("click", async () => {
+    try {
+      const r = await signInWithPopup(auth, new GoogleAuthProvider());
+      if (r.user.email !== ORGANIZA){ msg.textContent = "Esa cuenta no es la de quien organiza."; await signOut(auth); }
+    } catch (err){ msg.textContent = "No se pudo entrar con Google."; }
+  });
+  $("logout").addEventListener("click", () => signOut(auth));
+  $("toggle").addEventListener("click", async () => {
+    try { await setDoc(votacion, { abierta: !abierta }, { merge: true }); }
+    catch (err){ msg.textContent = "No se pudo cambiar el estado. Revisá tu email en las reglas."; }
+  });
+  $("reset").addEventListener("click", () => $("dlg").classList.add("on"));
+  $("no").addEventListener("click", () => $("dlg").classList.remove("on"));
+  $("yes").addEventListener("click", async () => {
+    $("dlg").classList.remove("on");
+    msg.textContent = "Borrando votos…";
+    for (const id of [...voteIds]){ try { await deleteDoc(doc(votos, id)); } catch (err){} }
+  });
+}
+</script>
+</body>
+</html>
