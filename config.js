@@ -19,11 +19,12 @@ export const ORGANIZA = "nalvarez102@gmail.com";
 // 3) Participantes del "Mejor disfraz". Las fotos van en la carpeta img/ con estos nombres.
 //    Si una foto falta, se muestra un fantasmita con el número.
 export const DISFRACES = [
-  { nombre: "Guerrero", foto: "img/1.jpg" },
+  { nombre: "Shao Kahn", foto: "img/1.jpg" },
   { nombre: "Thor", foto: "img/2.jpg" },
   { nombre: "Bridgerton", foto: "img/3.jpg" },
   { nombre: "Pareja romana", foto: "img/4.jpg" },
   { nombre: "Gnomo", foto: "img/5.jpg" },
   { nombre: "Woody", foto: "img/6.jpg" },
   { nombre: "Billy (Saw)", foto: "img/7.jpg" },
+  { nombre: "Jardinero", foto: "img/8.jpg" },
 ];
