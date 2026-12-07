@@ -5,12 +5,12 @@
 // 1) Datos de Firebase: pegá acá el bloque "const firebaseConfig = { ... };" completo,
 //    tal como lo copiás de Firebase (Configuración del proyecto → Tus apps → Config).
 const firebaseConfig = {
-  apiKey: "PEGAR_API_KEY",
-  authDomain: "PEGAR.firebaseapp.com",
-  projectId: "PEGAR",
-  storageBucket: "PEGAR.firebasestorage.app",
-  messagingSenderId: "PEGAR",
-  appId: "PEGAR"
+  apiKey: "AIzaSyDUkSElnZZ5tqA0Szt4ItVs86UdKxGKuPk",
+  authDomain: "eventogamer2026.firebaseapp.com",
+  projectId: "eventogamer2026",
+  storageBucket: "eventogamer2026.firebasestorage.app",
+  messagingSenderId: "269836360725",
+  appId: "1:269836360725:web:2a8e1bd54783340984021c"
 };
 
 // 2) Email de Google de quien organiza (puede abrir, cerrar y reiniciar la votación).
