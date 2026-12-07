@@ -1,0 +1,57 @@
+/* Tema arcade (Sticker del año): retoma el borrador original.
+   Neón rosa/cian/amarillo sobre azul noche, grilla de fondo, líneas de TV vieja,
+   Press Start 2P para títulos y números, Nunito para el resto. */
+:root{--bg:#0c0a1f;--bg2:#17123a;--card:#1d1748;--line:#3a2f86;--ink:#f3f0ff;--mute:#9b92d6;
+  --pump:#ff3d9a;--pump2:#ffd84a;--cyan:#27e6ff;--grn:#4dff88;--px:'Press Start 2P',ui-monospace,monospace}
+html{background:var(--bg)}
+body{font:600 16px/1.5 Nunito,system-ui,sans-serif;
+  background:
+    radial-gradient(900px 500px at 15% -10%,rgba(255,61,154,.28),transparent 60%),
+    radial-gradient(900px 600px at 95% 0%,rgba(39,230,255,.22),transparent 60%),
+    linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px) 0 0/36px 36px,
+    linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px) 0 0/36px 36px,var(--bg)}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:90;background:repeating-linear-gradient(transparent 0 2px,rgba(0,0,0,.12) 2px 3px)}
+
+.ticker{overflow:hidden;white-space:nowrap;background:#000;border-bottom:3px solid var(--pump);color:var(--pump2);font:10px var(--px);padding:9px 0}
+.ticker span{display:inline-block;padding-left:100%;animation:mq 38s linear infinite}
+@keyframes mq{to{transform:translateX(-100%)}}
+
+.kick{font:11px/1.6 var(--px);color:var(--cyan);margin:0 0 14px}
+h1{font:400 clamp(22px,4vw,44px)/1.35 var(--px);color:#fff;letter-spacing:.5px;text-shadow:3px 3px 0 var(--pump),6px 6px 0 #5a1f9a}
+.sub{color:var(--mute);margin-top:16px}
+.how span{font:9px/1.6 var(--px);border-radius:6px;border:2px solid var(--line);background:var(--card);padding:7px 9px}
+.estado{font:9px/1.6 var(--px);border-radius:6px;padding:7px 10px;background:#4dff8822;color:var(--grn)}
+.estado.cerrada{background:#ff3d9a22;color:var(--pump)}
+.total{font:10px/1.6 var(--px);color:var(--pump2)}
+
+.c{background:linear-gradient(180deg,var(--card),#130f33);border:4px solid var(--line);border-radius:12px;box-shadow:0 6px 0 #070516;transition:transform .12s,border-color .12s}
+.c:not(.off):hover{transform:translateY(-4px);border-color:var(--cyan)}
+.c.mine{border-color:var(--pump2);box-shadow:0 0 0 3px rgba(255,216,74,.35),0 6px 0 #070516}
+.c.lead{transform:none;border-color:var(--grn)}
+.ph{margin:10px 10px 0;width:auto;border-radius:8px;border:2px solid #120d33}
+body.stickers .ph{background:conic-gradient(#201a52 25%,#2a2368 0 50%,#201a52 0 75%,#2a2368 0) 0 0/16px 16px}
+body.stickers .lb .big img{background:conic-gradient(#201a52 25%,#2a2368 0 50%,#201a52 0 75%,#2a2368 0) 0 0/16px 16px}
+.name{font:10px/1.6 var(--px);color:var(--cyan)}
+.n{font:400 18px var(--px);color:var(--pump2);text-shadow:2px 2px 0 #7a4a00}
+.pts small{font:600 11px Nunito,sans-serif}
+.bar{height:14px;border-radius:4px;background:#0b0826;border:2px solid var(--line)}
+.bar i{border-radius:0;background:linear-gradient(90deg,var(--pump),var(--pump2))}
+.pick{border-radius:6px;font:12px var(--px);border:3px solid #fff;box-shadow:0 4px 0 #0006}
+.pick.p0{background:var(--pump2)}.pick.p1{background:var(--cyan)}.pick.p2{background:var(--pump);color:#fff}
+.medal{font:8px/1.6 var(--px);border-radius:6px;border-width:2px;background:#000c;transform:rotate(4deg)}
+.medal.m0{color:var(--pump2)}.medal.m1{color:var(--cyan)}.medal.m2{color:var(--pump)}
+
+.btn{font:10px/1.4 var(--px);border:3px solid var(--line);border-radius:6px;background:var(--card);box-shadow:0 4px 0 #0a0720}
+.btn:hover{border-color:var(--cyan)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #0a0720}
+.btn.go,.send .go,.lb .go{background:var(--grn);color:#062a12;border-color:#fff}
+.zoom{border:3px solid var(--line);border-radius:6px;color:var(--cyan)}
+.msg{border:3px dashed var(--line);border-radius:10px;background:transparent}
+.msg.ok{border-color:var(--grn)}
+.send{background:#000d;backdrop-filter:blur(6px);border-top:3px solid var(--cyan)}
+.send p{font:10px/1.7 var(--px)}
+.qr{border-radius:12px;border:4px solid var(--pump2);background:#fff;box-shadow:0 0 40px rgba(255,216,74,.25)}
+.qr b{font:12px/1.6 var(--px)}
+.lb{background:#0c0a1ff2}
+.lb .cap{font:14px var(--px);color:var(--pump2)}
+@media(prefers-reduced-motion:reduce){.ticker span{animation:none;padding-left:16px}}

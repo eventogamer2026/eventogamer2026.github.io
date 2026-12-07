@@ -4,9 +4,9 @@
 //  iniciarVotacion("id-de-la-votacion", LISTA_DE_CANDIDATOS).
 // ─────────────────────────────────────────────────────────────
 import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import { getAuth, signInAnonymously, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { firebaseConfig, ORGANIZA } from "./config.js";
+import { getFirestore, collection, doc, setDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { firebaseConfig } from "./config.js";
 
 const PUNTOS = [3, 2, 1];
 const LUGAR = ["1°", "2°", "3°"];
@@ -23,8 +23,11 @@ const LUPA = `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"
 
 export function iniciarVotacion(VOTACION, ITEMS){
   const grid = $("grid"), msg = $("msg");
-  let points = ITEMS.map(() => 0), voters = 0, saved = null, draft = [], myId = null, isOrg = false, abierta = true, busy = false, voteIds = [], cur = 0;
-  const isScreen = () => location.hash === "#pantalla";
+  let points = ITEMS.map(() => 0), voters = 0, saved = null, draft = [], myId = null, abierta = true, busy = false, cur = 0;
+  // Dentro de la tele (tv.html) la página se muestra siempre en modo pantalla
+  const enTV = window.self !== window.top;
+  if (enTV) document.body.classList.add("tv");
+  const isScreen = () => enTV || location.hash === "#pantalla";
   const nombre = i => ITEMS[i].nombre;
 
   grid.innerHTML = ITEMS.map((p, i) => `<div class="c" data-i="${i}">
@@ -54,10 +57,8 @@ export function iniciarVotacion(VOTACION, ITEMS){
     $("mode").textContent = screen ? "Modo votar" : "Modo pantalla";
     $("mode").href = screen ? "#votar" : "#pantalla";
     $("sub").textContent = screen ? $("sub").dataset.screen : $("sub").dataset.vote;
-    $("org").hidden = !screen;
     $("estado").textContent = abierta ? "Votación abierta" : "Votación cerrada";
     $("estado").classList.toggle("cerrada", !abierta);
-    $("toggle").textContent = abierta ? "Cerrar votación" : "Reabrir votación";
     $("total").textContent = voters === 1 ? "1 votante" : voters + " votantes";
     const max = Math.max(...points), rk = ranks(), canVote = !screen && !!myId && abierta;
     grid.querySelectorAll(".c").forEach(el => {
@@ -139,16 +140,13 @@ export function iniciarVotacion(VOTACION, ITEMS){
   onAuthStateChanged(auth, u => {
     if (!u){ signInAnonymously(auth).catch(() => { msg.textContent = "No se pudo conectar. Revisá que el acceso anónimo esté activado en Firebase."; }); return; }
     myId = u.uid;
-    isOrg = !u.isAnonymous && u.email === ORGANIZA;
-    $("login").hidden = isOrg; $("orgBtns").hidden = !isOrg;
     if (!started){
       started = true;
       onSnapshot(votacion, s => { abierta = !s.exists() || s.data().abierta !== false; render(); });
       onSnapshot(votos, snap => {
-        points = ITEMS.map(() => 0); voters = 0; voteIds = [];
+        points = ITEMS.map(() => 0); voters = 0;
         let mine = null;
         snap.forEach(d => {
-          voteIds.push(d.id);
           const p = d.data().p;
           if (!Array.isArray(p) || p.length !== 3 || new Set(p).size !== 3) return;
           if (!p.every(c => Number.isInteger(c) && c >= 0 && c < ITEMS.length)) return;
@@ -173,22 +171,4 @@ export function iniciarVotacion(VOTACION, ITEMS){
     busy = false; render();
   });
 
-  $("login").addEventListener("click", async () => {
-    try {
-      const r = await signInWithPopup(auth, new GoogleAuthProvider());
-      if (r.user.email !== ORGANIZA){ msg.textContent = "Esa cuenta no es la de quien organiza."; await signOut(auth); }
-    } catch (err){ msg.textContent = "No se pudo entrar con Google."; }
-  });
-  $("logout").addEventListener("click", () => signOut(auth));
-  $("toggle").addEventListener("click", async () => {
-    try { await setDoc(votacion, { abierta: !abierta }, { merge: true }); }
-    catch (err){ msg.textContent = "No se pudo cambiar el estado. Revisá tu email en las reglas."; }
-  });
-  $("reset").addEventListener("click", () => $("dlg").classList.add("on"));
-  $("no").addEventListener("click", () => $("dlg").classList.remove("on"));
-  $("yes").addEventListener("click", async () => {
-    $("dlg").classList.remove("on");
-    msg.textContent = "Borrando votos…";
-    for (const id of [...voteIds]){ try { await deleteDoc(doc(votos, id)); } catch (err){} }
-  });
 }

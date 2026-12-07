@@ -24,6 +24,12 @@ service cloud.firestore {
         && p[0] != p[1] && p[0] != p[2] && p[1] != p[2];
     }
 
+    // Qué sección muestra la tele: la lee cualquiera, la cambia solo quien organiza.
+    match /control/{id} {
+      allow read: if true;
+      allow write: if organiza();
+    }
+
     match /votaciones/{vid} {
       allow read: if true;
       allow write: if organiza();

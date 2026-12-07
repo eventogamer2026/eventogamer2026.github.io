@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Polémica en el Bar · Tele</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#111;color:#f4f1ea;font:16px/1.5 Sora,system-ui,sans-serif;overflow:hidden}
+iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#111}
+.slate{position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:5vw;background:radial-gradient(900px 500px at 50% 0%,#2b2b2b,#111 70%)}
+.slate b{display:block;font-size:clamp(36px,6vw,84px);line-height:1.1}
+.slate span{display:block;margin-top:16px;font-size:clamp(16px,2vw,26px);color:#b9b3a6}
+.start{position:fixed;inset:0;z-index:10;display:grid;place-items:center;background:#111e;text-align:center;padding:24px}
+.start div{max-width:560px}
+.start h1{font-size:clamp(26px,4vw,44px);margin:0 0 10px}
+.start p{color:#b9b3a6;margin:0 0 22px}
+.start button{min-height:56px;padding:12px 28px;border-radius:14px;border:0;background:#f4f1ea;color:#111;font:800 18px Sora,sans-serif;cursor:pointer}
+.start button:focus-visible{outline:3px solid #e8b04b;outline-offset:3px}
+.err{position:fixed;left:16px;bottom:16px;z-index:11;background:#000c;padding:8px 14px;border-radius:10px;font-size:14px;color:#ffb3b3}
+body.hidecur{cursor:none}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<iframe id="f" title="Sección actual" hidden></iframe>
+<div class="slate" id="slate" hidden><div><b id="slateT">Polémica en el Bar</b><span id="slateS">Próximamente</span></div></div>
+<div class="start" id="start"><div>
+  <h1>Pantalla de la tele</h1>
+  <p>Esta pantalla muestra la sección que elijas desde tu teléfono, en control.html. Tocá el botón una vez para ponerla en pantalla completa.</p>
+  <button id="go">Pantalla completa</button>
+</div></div>
+<div class="err" id="err" hidden></div>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, doc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { firebaseConfig } from "./config.js";
+import { SECCIONES } from "./secciones.js";
+
+const $ = id => document.getElementById(id);
+let actual = null;
+
+function mostrar(id){
+  const s = SECCIONES.find(x => x.id === id) || SECCIONES[0];
+  if (s.id === actual) return;
+  actual = s.id;
+  if (s.pagina){
+    $("slate").hidden = true;
+    $("f").hidden = false;
+    $("f").src = s.pagina;
+  } else {
+    $("f").hidden = true; $("f").src = "about:blank";
+    $("slateT").textContent = s.nombre.replace(/^\d+\.\s*/, "");
+    $("slateS").textContent = "Próximamente";
+    $("slate").hidden = false;
+  }
+}
+
+$("go").addEventListener("click", async () => {
+  try { await document.documentElement.requestFullscreen(); } catch (e) {}
+  $("start").hidden = true;
+  document.body.classList.add("hidecur");
+});
+
+mostrar("inicio");
+const db = getFirestore(initializeApp(firebaseConfig));
+onSnapshot(doc(db, "control", "tv"), snap => {
+  $("err").hidden = true;
+  mostrar(snap.exists() ? snap.data().seccion : "inicio");
+}, () => { $("err").textContent = "Sin conexión con el control. Revisá internet."; $("err").hidden = false; });
+</script>
+</body>
+</html>
