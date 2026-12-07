@@ -2,8 +2,9 @@
 //  CONFIGURACIÓN DEL SITIO — este es el único archivo que tenés que editar.
 // ─────────────────────────────────────────────────────────────
 
-// 1) Datos de Firebase (Configuración del proyecto → Tus apps → Web → firebaseConfig)
-export const firebaseConfig = {
+// 1) Datos de Firebase: pegá acá el bloque "const firebaseConfig = { ... };" completo,
+//    tal como lo copiás de Firebase (Configuración del proyecto → Tus apps → Config).
+const firebaseConfig = {
   apiKey: "PEGAR_API_KEY",
   authDomain: "PEGAR.firebaseapp.com",
   projectId: "PEGAR",
@@ -28,3 +29,5 @@ export const DISFRACES = [
   { nombre: "Billy (Saw)", foto: "img/7.jpg" },
   { nombre: "Jardinero", foto: "img/8.jpg" },
 ];
+
+export { firebaseConfig };
