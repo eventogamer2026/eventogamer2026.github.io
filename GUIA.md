@@ -25,5 +25,5 @@
 - En la pantalla grande abrí `https://eventogamer2026.github.io/disfraz.html#pantalla`.
 - Tocá **Entrar como organizador** con tu Google. Ahí aparecen Cerrar votación y Reiniciar votos.
 - Hacé una prueba antes de la fiesta y después tocá **Reiniciar votos**.
-- Cada celular tiene un voto y se puede cambiar mientras la votación esté abierta.
+- Cada celular vota un podio (1° = 3 puntos, 2° = 2, 3° = 1) y lo puede cambiar mientras la votación esté abierta.
   Ojo: si alguien abre la página en modo incógnito o en otro navegador, cuenta como otro celular.

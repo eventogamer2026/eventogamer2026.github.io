@@ -16,20 +16,27 @@ service cloud.firestore {
         || get(/databases/$(database)/documents/votaciones/$(vid)).data.abierta == true;
     }
 
+    // Podio: exactamente 3 disfraces distintos (1°, 2° y 3° puesto).
+    function podioValido(p) {
+      return p is list && p.size() == 3
+        && p[0] is int && p[1] is int && p[2] is int
+        && p[0] >= 0 && p[0] < 30 && p[1] >= 0 && p[1] < 30 && p[2] >= 0 && p[2] < 30
+        && p[0] != p[1] && p[0] != p[2] && p[1] != p[2];
+    }
+
     match /votaciones/{vid} {
       allow read: if true;
       allow write: if organiza();
 
-      // Un voto por dispositivo: el id del documento es el usuario anónimo.
-      // Se puede cambiar el voto mientras la votación esté abierta.
+      // Un podio por dispositivo: el id del documento es el usuario anónimo.
+      // Se puede cambiar mientras la votación esté abierta.
       match /votos/{uid} {
         allow read: if true;
         allow create, update: if request.auth != null
           && request.auth.uid == uid
           && abierta(vid)
-          && request.resource.data.keys().hasOnly(['c', 'hora'])
-          && request.resource.data.c is int
-          && request.resource.data.c >= 0 && request.resource.data.c < 30
+          && request.resource.data.keys().hasOnly(['p', 'hora'])
+          && podioValido(request.resource.data.p)
           && request.resource.data.hora == request.time;
         allow delete: if organiza();
       }
