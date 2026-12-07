@@ -49,7 +49,9 @@ function mostrar(id){
   if (s.pagina){
     $("slate").hidden = true;
     $("f").hidden = false;
-    $("f").src = s.pagina;
+    // Siempre pide la versión más reciente de la página (evita que la tele muestre una copia vieja)
+    const [ruta, hash = ""] = s.pagina.split("#");
+    $("f").src = `${ruta}?t=${Date.now()}${hash ? "#" + hash : ""}`;
   } else {
     $("f").hidden = true; $("f").src = "about:blank";
     $("slateT").textContent = s.nombre.replace(/^\d+\.\s*/, "");
