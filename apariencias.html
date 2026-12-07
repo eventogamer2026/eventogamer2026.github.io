@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Las apariencias engañan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Sora:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: programa de TV de panel, polémico y con humor
+   IDEA: el estudio de un programa nocturno: zócalo, marcador y sobres sobre la mesa
+   PICTURE: la imagen en grande y las dos opciones como carteles de votación
+   COLOUR and TYPE: carbón, blanco cálido, amarillo zócalo y rojo/verde de veredicto; Anton + Sora
+   LAYOUT: barra superior con título y marcador; escenario según la fase */
+:root{--bg:#121212;--bg2:#1c1c1c;--card:#222;--line:#3a3a3a;--ink:#f6f2ea;--mute:#a9a397;--yel:#f5c518;--red:#e5484d;--grn:#3ccf7a;--a:#4ea1ff;--b:#ff8a3d}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:radial-gradient(1200px 600px at 50% -20%,#2c2c2c,var(--bg) 70%);color:var(--ink);font:18px/1.45 Sora,system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:18px 3vw;border-bottom:4px solid var(--yel);background:#0b0b0bcc}
+.ttl{font:400 clamp(26px,3.2vw,46px)/1 Anton,Impact,sans-serif;letter-spacing:.5px;text-transform:uppercase}
+.ttl em{font-style:normal;color:var(--yel)}
+.score{display:flex;gap:12px;flex-wrap:wrap;justify-content:flex-end}
+.team{display:flex;align-items:center;gap:12px;padding:8px 16px;border-radius:12px;background:var(--card);border:2px solid var(--line);font-weight:800}
+.team b{font:400 30px/1 Anton,sans-serif;color:var(--yel);font-variant-numeric:tabular-nums}
+.team.on{border-color:var(--yel);box-shadow:0 0 0 4px #f5c51833}
+.team small{font-size:12px;color:var(--bg);background:var(--yel);padding:2px 8px;border-radius:99px}
+.stage{flex:1;display:grid;place-items:center;padding:3vh 3vw;position:relative}
+.big{font:400 clamp(40px,6vw,96px)/1.02 Anton,Impact,sans-serif;text-transform:uppercase;text-align:center;margin:0;text-wrap:balance}
+.lead{font-size:clamp(18px,2vw,28px);color:var(--mute);text-align:center;margin:14px 0 0}
+
+/* Sobres */
+.sobres{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3vw;width:min(1300px,100%)}
+.sobre{position:relative;aspect-ratio:4/3;border-radius:14px;background:linear-gradient(160deg,#e9dcc0,#cdb98f);box-shadow:0 18px 40px #000a;display:grid;place-items:center;overflow:hidden}
+.sobre::before{content:"";position:absolute;inset:0 0 45% 0;background:linear-gradient(160deg,#f3e8d1,#d9c69e);clip-path:polygon(0 0,100% 0,50% 100%);filter:drop-shadow(0 4px 2px #0003)}
+.sobre .num{position:relative;font:400 clamp(60px,8vw,130px)/1 Anton,sans-serif;color:#7a1f1f;margin-top:18%}
+.sobre.usado{filter:grayscale(1) brightness(.45)}
+.sobre .tag{position:absolute;left:0;right:0;bottom:10px;text-align:center;font-weight:800;color:var(--ink);font-size:clamp(14px,1.4vw,20px)}
+.entra{animation:abre .7s ease}
+@keyframes abre{from{transform:scale(.8);opacity:0}}
+
+/* Consigna */
+.vs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:3vw;width:min(1300px,100%);margin-top:5vh}
+.op{border-radius:20px;padding:4vh 2vw;text-align:center;font:400 clamp(30px,4.2vw,68px)/1.05 Anton,sans-serif;text-transform:uppercase;border:4px solid currentColor;background:#00000055}
+.op.a{color:var(--a)}.op.b{color:var(--b)}
+.op .l{display:block;font:800 clamp(14px,1.3vw,18px) Sora,sans-serif;letter-spacing:.1em;margin-bottom:10px;color:var(--mute)}
+.o{font:400 clamp(30px,3vw,50px) Anton,sans-serif;color:var(--mute)}
+
+/* Imagen */
+.ronda{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:3vw;width:min(1400px,100%);height:100%;align-items:center}
+.foto{position:relative;height:min(68vh,100%);border-radius:18px;background:#0b0b0b;border:2px solid var(--line);overflow:hidden;display:grid;place-items:center}
+.foto img{width:100%;height:100%;object-fit:contain}
+.foto .ph{display:grid;place-items:center;text-align:center;color:var(--mute);gap:10px}
+.foto .ph svg{width:28%;opacity:.5}
+.quien{position:absolute;left:0;right:0;bottom:0;padding:16px 20px;background:linear-gradient(transparent,#000d 40%);font-weight:800;font-size:clamp(18px,1.8vw,26px)}
+.quien span{display:block;font-weight:600;color:#ddd;font-size:.75em}
+.side{display:grid;gap:2.2vh}
+.cnt{display:flex;align-items:center;gap:14px;font-weight:800;color:var(--mute);font-size:clamp(16px,1.6vw,22px)}
+.dots{display:flex;gap:8px}
+.dots i{width:18px;height:18px;border-radius:50%;background:var(--line);display:block}
+.dots i.cur{background:var(--ink)}.dots i.ok{background:var(--grn)}.dots i.no{background:var(--red)}
+.pre{font:400 clamp(22px,2.2vw,34px)/1.1 Anton,sans-serif;text-transform:uppercase;color:var(--yel)}
+.ops{display:grid;gap:2vh}
+.ops .op{position:relative;padding:3vh 2vw;text-align:start;display:flex;align-items:center;gap:20px}
+.ops .op .k{flex:none;width:1.6em;height:1.6em;border-radius:12px;display:grid;place-items:center;background:currentColor;font-size:.8em}
+.ops .op .k b{color:var(--bg)}
+.ops .op.elegida{box-shadow:0 0 0 6px var(--ink)}
+.ops .op .chip{position:absolute;right:16px;top:-14px;background:var(--ink);color:var(--bg);font:800 14px Sora,sans-serif;padding:4px 12px;border-radius:99px;text-transform:none}
+.ops .op.bien{background:var(--grn);color:#062a14;border-color:var(--grn)}
+.ops .op.mal{background:var(--red);color:#2a0606;border-color:var(--red)}
+.ops .op.bien .k,.ops .op.mal .k{background:#0003}
+.ops .op.bien .k b,.ops .op.mal .k b{color:inherit}
+.ops .op.apagada{opacity:.35}
+.veredicto{font:400 clamp(34px,4vw,64px)/1 Anton,sans-serif;text-transform:uppercase;animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
+.veredicto.bien{color:var(--grn)}.veredicto.mal{color:var(--red)}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+
+/* Resumen */
+.res{display:grid;gap:4vh;justify-items:center;width:min(1300px,100%)}
+.thumbs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1.6vw;width:100%}
+.th{position:relative;aspect-ratio:4/5;border-radius:12px;overflow:hidden;background:#0b0b0b;border:4px solid var(--line)}
+.th img{width:100%;height:100%;object-fit:cover}
+.th.ok{border-color:var(--grn)}.th.no{border-color:var(--red)}
+.th b{position:absolute;right:8px;top:8px;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:22px;color:#fff}
+.th.ok b{background:var(--grn)}.th.no b{background:var(--red)}
+.err{position:fixed;left:16px;bottom:16px;background:#000c;padding:8px 14px;border-radius:10px;font-size:14px;color:#ffb3b3}
+[hidden]{display:none!important}
+@media(max-width:800px){body{overflow:auto}.sobres{grid-template-columns:repeat(2,minmax(0,1fr))}.ronda,.vs{grid-template-columns:minmax(0,1fr)}.o{text-align:center}.foto{height:50vh}.bar{flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){.entra,.veredicto{animation:none}}
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="ttl">Las apariencias <em>engañan</em></div>
+  <div class="score" id="score"></div>
+</header>
+<main class="stage" id="stage"><p class="lead">Cargando…</p></main>
+<div class="err" id="err" hidden></div>
+<script type="module">
+import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, doc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { firebaseConfig } from "./config.js";
+import { CONSIGNAS, PUNTOS_POR_ACIERTO } from "./apariencias.js";
+import { normalizar, totales, consigna, imagenActual, aciertos } from "./apariencias-logica.js";
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const SIL = `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="34" r="18" fill="#888"/><path d="M14 96c2-22 18-34 36-34s34 12 36 34z" fill="#888"/></svg>`;
+const fotoHTML = (im, n) => `<img src="${esc(im.foto)}" alt="Imagen ${n}" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><div class="ph" hidden>${SIL}<span>Imagen ${n}</span></div>`;
+
+function marcador(e){
+  const t = totales(e);
+  $("score").innerHTML = e.equipos.map((n, i) => `<div class="team${i === e.turno ? " on" : ""}">${i === e.turno ? "<small>Juega</small>" : ""}<span>${esc(n)}</span><b>${t[i]}</b></div>`).join("");
+}
+
+let ultimaFase = "";
+function render(e){
+  marcador(e);
+  const st = $("stage"), c = consigna(e), eq = esc(e.equipos[e.turno] || "");
+  if (e.fase === "sobres" || !c){
+    st.innerHTML = `<div style="display:grid;gap:5vh;justify-items:center;width:100%">
+      <div><p class="big">Elegí un sobre</p><p class="lead">Turno de <b>${eq}</b></p></div>
+      <div class="sobres">${CONSIGNAS.map((_, i) => {
+        const u = e.usados[i];
+        return `<div class="sobre${u ? " usado" : ""}"><span class="num">${i + 1}</span>${u ? `<span class="tag">${esc(e.equipos[u.equipo] || "")} · ${u.aciertos}/5</span>` : ""}</div>`;
+      }).join("")}</div></div>`;
+  } else if (e.fase === "consigna"){
+    st.innerHTML = `<div style="width:100%;display:grid;justify-items:center">
+      <p class="lead">Sobre ${e.sobre + 1} · juega <b>${eq}</b></p>
+      <div class="vs${ultimaFase !== "consigna" ? " entra" : ""}"><div class="op a"><span class="l">Opción A</span>${esc(c.a)}</div>
+      <span class="o">o</span>
+      <div class="op b"><span class="l">Opción B</span>${esc(c.b)}</div></div>
+      <p class="lead">5 imágenes · ${PUNTOS_POR_ACIERTO} puntos por cada acierto</p></div>`;
+  } else if (e.fase === "imagen" || e.fase === "revelado"){
+    const im = imagenActual(e), rev = e.fase === "revelado", ok = rev && e.ronda[e.img] === true;
+    const cls = k => {
+      if (!rev) return e.elegida === k ? " elegida" : "";
+      if (im.es === k) return " bien";
+      return e.elegida === k ? " mal" : " apagada";
+    };
+    const op = k => `<div class="op ${k}${cls(k)}"><span class="k"><b>${k.toUpperCase()}</b></span>${esc(c[k])}${!rev && e.elegida === k ? `<span class="chip">Eligió ${eq}</span>` : ""}</div>`;
+    st.innerHTML = `<div class="ronda">
+      <div class="foto">${fotoHTML(im, e.img + 1)}${rev && (im.nombre || im.dato) ? `<div class="quien">${esc(im.nombre)}<span>${esc(im.dato)}</span></div>` : ""}</div>
+      <div class="side">
+        <div class="cnt">Imagen ${e.img + 1} de 5 <span class="dots">${e.ronda.map((r, i) => `<i class="${r === true ? "ok" : r === false ? "no" : i === e.img ? "cur" : ""}"></i>`).join("")}</span></div>
+        <div class="pre">¿${esc(c.a)} o ${esc(c.b)}?</div>
+        <div class="ops">${op("a")}${op("b")}</div>
+        ${rev ? `<div class="veredicto ${ok ? "bien" : "mal"}">${ok ? `¡Correcto! +${PUNTOS_POR_ACIERTO}` : "¡No! 0 puntos"}</div>` : `<div class="lead" style="text-align:start;margin:0">${e.elegida ? "¿Será?…" : `${eq} está decidiendo`}</div>`}
+      </div></div>`;
+  } else if (e.fase === "resumen"){
+    const n = aciertos(e.ronda);
+    st.innerHTML = `<div class="res">
+      <div><p class="big">${eq} sumó ${n * PUNTOS_POR_ACIERTO} puntos</p><p class="lead">${n} de 5 aciertos · ¿${esc(c.a)} o ${esc(c.b)}?</p></div>
+      <div class="thumbs">${c.imagenes.map((im, i) => `<div class="th ${e.ronda[i] ? "ok" : "no"}">${fotoHTML(im, i + 1)}<b>${e.ronda[i] ? "✓" : "✗"}</b></div>`).join("")}</div></div>`;
+  }
+  ultimaFase = e.fase;
+}
+
+render(normalizar(null));
+if (!String(firebaseConfig.apiKey).includes("PEGAR")){
+  const db = getFirestore(getApps().length ? getApp() : initializeApp(firebaseConfig));
+  onSnapshot(doc(db, "juegos", "apariencias"), s => { $("err").hidden = true; render(normalizar(s.exists() ? s.data() : null)); },
+    () => { $("err").textContent = "Sin conexión con el juego."; $("err").hidden = false; });
+}
+</script>
+</body>
+</html>

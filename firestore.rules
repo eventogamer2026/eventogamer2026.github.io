@@ -30,6 +30,12 @@ service cloud.firestore {
       allow write: if organiza();
     }
 
+    // Estado de los juegos (A o B / Las apariencias engañan): lo lee la tele, lo cambia quien organiza.
+    match /juegos/{id} {
+      allow read: if true;
+      allow write: if organiza();
+    }
+
     match /votaciones/{vid} {
       allow read: if true;
       allow write: if organiza();

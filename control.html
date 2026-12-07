@@ -37,6 +37,10 @@ ol{margin:0;padding-left:22px;font-size:15px}
 .ask{background:#2a1f1f;border:1px solid #6b3a37;border-radius:12px;padding:12px;display:grid;gap:10px}
 a{color:var(--acc)}
 code{overflow-wrap:anywhere}
+.btn.sm{min-height:40px;padding:6px 10px;font-size:14px}
+.btn:disabled,.sec:disabled{opacity:.4;cursor:default}
+.inp{flex:1 1 140px;min-height:44px;padding:8px 12px;border-radius:10px;border:2px solid var(--line);background:#111;color:var(--ink);font:600 16px Sora,sans-serif}
+.inp:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -67,6 +71,10 @@ code{overflow-wrap:anywhere}
       <div id="vts"></div>
     </section>
     <section class="card" style="margin-top:16px">
+      <h2>Las apariencias engañan</h2>
+      <div id="apar"></div>
+    </section>
+    <section class="card" style="margin-top:16px">
       <h2>La tele</h2>
       <p class="msg">En el navegador de la tele abrí <code>eventogamer2026.github.io/tv.html</code> y tocá «Pantalla completa». No hace falta iniciar sesión ahí.</p>
       <div class="row"><span class="msg" id="who"></span><button class="btn" id="logout">Salir</button></div>
@@ -81,6 +89,7 @@ import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signI
 import { firebaseConfig, ORGANIZA, DISFRACES } from "./config.js";
 import { STICKERS } from "./stickers.js";
 import { SECCIONES } from "./secciones.js";
+import { montarApariencias } from "./control-apariencias.js";
 
 const $ = id => document.getElementById(id);
 const ITEMS = { disfraz: DISFRACES, sticker: STICKERS };
@@ -186,7 +195,7 @@ onAuthStateChanged(auth, u => {
   const ok = !!u && !u.isAnonymous && u.email === ORGANIZA;
   $("loginCard").hidden = ok; $("panel").hidden = !ok;
   if (u && !u.isAnonymous && !ok){ $("loginMsg").textContent = "Esa cuenta no es la de quien organiza."; signOut(auth); }
-  if (ok){ $("who").textContent = u.email; if (!started){ started = true; escuchar(); } }
+  if (ok){ $("who").textContent = u.email; if (!started){ started = true; escuchar(); montarApariencias(db, $("apar"), say); } }
 });
 </script>
 </body>
