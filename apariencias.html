@@ -82,9 +82,27 @@ body{background:radial-gradient(1200px 600px at 50% -20%,#2c2c2c,var(--bg) 70%);
 .th.ok{border-color:var(--grn)}.th.no{border-color:var(--red)}
 .th b{position:absolute;right:8px;top:8px;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:22px;color:#fff}
 .th.ok b{background:var(--grn)}.th.no b{background:var(--red)}
+/* Pares */
+.duelo{width:min(1500px,100%);display:grid;gap:2vh;align-content:center}
+.duelo .head{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.par{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:3vw;min-height:0}
+.cara{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:1.4vh;min-height:0}
+.cara .foto{height:52vh;min-height:0}
+.lado{position:absolute;top:12px;left:12px;background:#000b;color:var(--ink);font-weight:800;font-size:clamp(13px,1.2vw,17px);padding:4px 12px;border-radius:99px}
+.tag{border-radius:14px;padding:1.4vh 1vw;text-align:center;font:400 clamp(24px,2.8vw,46px)/1.05 Anton,sans-serif;text-transform:uppercase;border:4px solid var(--line);color:var(--mute)}
+.tag.a{color:var(--a);border-color:var(--a)}.tag.b{color:var(--b);border-color:var(--b)}
+.tag.dijo{background:#00000066;box-shadow:0 0 0 4px var(--ink)}
+.tag.bien{background:var(--grn);border-color:var(--grn);color:#062a14}
+.tag.mal{background:var(--red);border-color:var(--red);color:#2a0606}
+.pie{display:grid;place-items:center;min-height:7vh}
+.tp{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:4px;border-radius:12px;padding:4px;border:4px solid var(--line)}
+.tp .th{border:0;border-radius:8px}
+.tp.ok{border-color:var(--grn)}.tp.no{border-color:var(--red)}
+.tp b{position:absolute;right:-10px;top:-14px;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:22px;color:#fff}
+.tp.ok b{background:var(--grn)}.tp.no b{background:var(--red)}
 .err{position:fixed;left:16px;bottom:16px;background:#000c;padding:8px 14px;border-radius:10px;font-size:14px;color:#ffb3b3}
 [hidden]{display:none!important}
-@media(max-width:800px){body{overflow:auto}.sobres{grid-template-columns:repeat(2,minmax(0,1fr))}.ronda,.vs{grid-template-columns:minmax(0,1fr)}.o{text-align:center}.foto{height:50vh}.bar{flex-wrap:wrap}}
+@media(max-width:800px){.par{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}.cara .foto{height:38vh}body{overflow:auto}.sobres{grid-template-columns:repeat(2,minmax(0,1fr))}.ronda,.vs{grid-template-columns:minmax(0,1fr)}.o{text-align:center}.foto{height:50vh}.bar{flex-wrap:wrap}}
 @media(prefers-reduced-motion:reduce){.entra,.veredicto{animation:none}}
 </style>
 </head>
@@ -100,7 +118,7 @@ import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebase
 import { getFirestore, doc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { firebaseConfig } from "./config.js";
 import { CONSIGNAS, PUNTOS_POR_ACIERTO } from "./apariencias.js";
-import { normalizar, totales, consigna, imagenActual, aciertos } from "./apariencias-logica.js";
+import { normalizar, totales, consigna, parActual, paresRonda, aciertos, PARES } from "./apariencias-logica.js";
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -129,28 +147,39 @@ function render(e){
       <div class="vs${ultimaFase !== "consigna" ? " entra" : ""}"><div class="op a"><span class="l">Opción A</span>${esc(c.a)}</div>
       <span class="o">o</span>
       <div class="op b"><span class="l">Opción B</span>${esc(c.b)}</div></div>
-      <p class="lead">5 imágenes · ${PUNTOS_POR_ACIERTO} puntos por cada acierto</p></div>`;
-  } else if (e.fase === "imagen" || e.fase === "revelado"){
-    const im = imagenActual(e), rev = e.fase === "revelado", ok = rev && e.ronda[e.img] === true;
-    const cls = k => {
-      if (!rev) return e.elegida === k ? " elegida" : "";
-      if (im.es === k) return " bien";
-      return e.elegida === k ? " mal" : " apagada";
+      <p class="lead">${PARES} pares: una foto de cada uno. ¿Cuál es cuál? ${PUNTOS_POR_ACIERTO} puntos por par acertado.</p></div>`;
+  } else if ((e.fase === "imagen" || e.fase === "revelado") && parActual(e)){
+    const par = parActual(e), rev = e.fase === "revelado", ok = rev && e.ronda[e.img] === true;
+    // Etiqueta de cada foto: lo que dijo el equipo (antes de revelar) o lo que es (al revelar)
+    const etiqueta = lado => {
+      const real = par.ladoA === lado ? "a" : "b";
+      if (rev){
+        const dijo = e.elegida ? (e.elegida === lado ? "a" : "b") : null;
+        return `<div class="tag ${real}${dijo === real ? " bien" : " mal"}">${esc(c[real])}</div>`;
+      }
+      if (!e.elegida) return `<div class="tag q">¿${esc(c.a)} o ${esc(c.b)}?</div>`;
+      const dijo = e.elegida === lado ? "a" : "b";
+      return `<div class="tag ${dijo} dijo">${esc(c[dijo])}</div>`;
     };
-    const op = k => `<div class="op ${k}${cls(k)}"><span class="k"><b>${k.toUpperCase()}</b></span>${esc(c[k])}${!rev && e.elegida === k ? `<span class="chip">Eligió ${eq}</span>` : ""}</div>`;
-    st.innerHTML = `<div class="ronda">
-      <div class="foto">${fotoHTML(im, e.img + 1)}${rev && (im.nombre || im.dato) ? `<div class="quien">${esc(im.nombre)}<span>${esc(im.dato)}</span></div>` : ""}</div>
-      <div class="side">
-        <div class="cnt">Imagen ${e.img + 1} de 5 <span class="dots">${e.ronda.map((r, i) => `<i class="${r === true ? "ok" : r === false ? "no" : i === e.img ? "cur" : ""}"></i>`).join("")}</span></div>
-        <div class="pre">¿${esc(c.a)} o ${esc(c.b)}?</div>
-        <div class="ops">${op("a")}${op("b")}</div>
-        ${rev ? `<div class="veredicto ${ok ? "bien" : "mal"}">${ok ? `¡Correcto! +${PUNTOS_POR_ACIERTO}` : "¡No! 0 puntos"}</div>` : `<div class="lead" style="text-align:start;margin:0">${e.elegida ? "¿Será?…" : `${eq} está decidiendo`}</div>`}
-      </div></div>`;
+    const lado = (l, im, n) => `<div class="cara">
+      <div class="foto">${fotoHTML(im, n)}<span class="lado">${l === "izq" ? "Izquierda" : "Derecha"}</span>${rev && (im.nombre || im.dato) ? `<div class="quien">${esc(im.nombre)}<span>${esc(im.dato)}</span></div>` : ""}</div>
+      ${etiqueta(l)}</div>`;
+    st.innerHTML = `<div class="duelo">
+      <div class="head">
+        <div class="cnt">Par ${e.img + 1} de ${PARES} <span class="dots">${e.ronda.map((r, i) => `<i class="${r === true ? "ok" : r === false ? "no" : i === e.img ? "cur" : ""}"></i>`).join("")}</span></div>
+        <div class="pre">¿Cuál es ${esc(c.a)} y cuál ${esc(c.b)}?</div>
+      </div>
+      <div class="par">${lado("izq", par.izq, e.img * 2 + 1)}${lado("der", par.der, e.img * 2 + 2)}</div>
+      <div class="pie">${rev ? `<div class="veredicto ${ok ? "bien" : "mal"}">${ok ? `¡Correcto! +${PUNTOS_POR_ACIERTO}` : "¡No! 0 puntos"}</div>`
+        : `<div class="lead" style="margin:0">${e.elegida ? `Eso dice ${eq}. ¿Será?…` : `${eq} está decidiendo`}</div>`}</div>
+    </div>`;
   } else if (e.fase === "resumen"){
     const n = aciertos(e.ronda);
     st.innerHTML = `<div class="res">
-      <div><p class="big">${eq} sumó ${n * PUNTOS_POR_ACIERTO} puntos</p><p class="lead">${n} de 5 aciertos · ¿${esc(c.a)} o ${esc(c.b)}?</p></div>
-      <div class="thumbs">${c.imagenes.map((im, i) => `<div class="th ${e.ronda[i] ? "ok" : "no"}">${fotoHTML(im, i + 1)}<b>${e.ronda[i] ? "✓" : "✗"}</b></div>`).join("")}</div></div>`;
+      <div><p class="big">${eq} sumó ${n * PUNTOS_POR_ACIERTO} puntos</p><p class="lead">${n} de ${PARES} pares acertados · ¿${esc(c.a)} o ${esc(c.b)}?</p></div>
+      <div class="thumbs">${paresRonda(e).map((p, i) => `<div class="tp ${e.ronda[i] ? "ok" : "no"}"><div class="th">${fotoHTML(p.izq, i * 2 + 1)}</div><div class="th">${fotoHTML(p.der, i * 2 + 2)}</div><b>${e.ronda[i] ? "✓" : "✗"}</b></div>`).join("")}</div></div>`;
+  } else {
+    st.innerHTML = `<p class="lead">Faltan las fotos de este sobre.</p>`;
   }
   ultimaFase = e.fase;
 }
