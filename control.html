@@ -89,7 +89,7 @@ import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signI
 import { firebaseConfig, ORGANIZA, DISFRACES } from "./config.js";
 import { STICKERS } from "./stickers.js";
 import { SECCIONES } from "./secciones.js";
-import { montarApariencias } from "./control-apariencias.js";
+import { montarApariencias } from "./control-apariencias.js?v=4";
 
 const $ = id => document.getElementById(id);
 const ITEMS = { disfraz: DISFRACES, sticker: STICKERS };
@@ -185,10 +185,10 @@ $("login").addEventListener("click", async () => {
   try { await signInWithPopup(auth, prov); }
   catch (err){
     if (err && (err.code === "auth/popup-blocked" || err.code === "auth/operation-not-supported-in-this-environment")) await signInWithRedirect(auth, prov);
-    else $("loginMsg").textContent = "No se pudo entrar con Google. Probá de nuevo.";
+    else if (err && err.code !== "auth/popup-closed-by-user" && err.code !== "auth/cancelled-popup-request") $("loginMsg").textContent = `No se pudo entrar con Google (${err.code || err.message}). Probá de nuevo.`;
   }
 });
-getRedirectResult(auth).catch(() => {});
+getRedirectResult(auth).catch(err => { $("loginMsg").textContent = `No se pudo entrar con Google (${err.code || err.message}).`; });
 $("logout").addEventListener("click", () => signOut(auth));
 
 onAuthStateChanged(auth, u => {
