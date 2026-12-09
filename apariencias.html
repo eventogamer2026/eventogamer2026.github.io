@@ -12,11 +12,11 @@
    PICTURE: la imagen en grande y las dos opciones como carteles de votación
    COLOUR and TYPE: carbón, blanco cálido, amarillo zócalo y rojo/verde de veredicto; Anton + Sora
    LAYOUT: barra superior con título y marcador; escenario según la fase */
-:root{--bg:#121212;--bg2:#1c1c1c;--card:#222;--line:#3a3a3a;--ink:#f6f2ea;--mute:#a9a397;--yel:#f5c518;--red:#e5484d;--grn:#3ccf7a;--a:#4ea1ff;--b:#ff8a3d}
+:root{--bg:#1a1a1a;--bg2:#1c1c1c;--card:#222;--line:#3a3a3a;--ink:#f6f2ea;--mute:#a9a397;--yel:#f5c518;--red:#e5484d;--grn:#3ccf7a;--a:#4ea1ff;--b:#ff8a3d}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%}
-body{background:radial-gradient(1200px 600px at 50% -20%,#2c2c2c,var(--bg) 70%);color:var(--ink);font:18px/1.45 Sora,system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column}
-.bar{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:18px 3vw;border-bottom:4px solid var(--yel);background:#0b0b0bcc}
+body{background:var(--bg);color:var(--ink);font:18px/1.45 Sora,system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:18px 3vw;background:var(--bg)}
 .ttl{font:400 clamp(26px,3.2vw,46px)/1 Anton,Impact,sans-serif;letter-spacing:.5px;text-transform:uppercase}
 .ttl em{font-style:normal;color:var(--yel)}
 .score{display:flex;gap:12px;flex-wrap:wrap;justify-content:flex-end}
@@ -79,12 +79,13 @@ body.org .btnop:hover{transform:scale(1.02)}
 body.modo-img .bar{width:50%;padding-right:2vw;flex-wrap:wrap}
 body.modo-img .juego{grid-template-columns:minmax(0,1fr)}
 body.modo-img .juego .izq{width:50vw}
-body.modo-img .foto{position:fixed;top:0;right:0;width:50vw;height:100vh;background:#000}
+body.modo-img .foto{position:fixed;top:0;right:0;width:50vw;height:100vh;background:var(--bg)}
 .foto img{width:100%;height:100%;object-fit:contain;display:block}
 .foto .ph{display:grid;place-items:center;text-align:center;color:var(--mute);gap:10px;width:100%}
 .foto .ph svg{width:40%;opacity:.5}
-.quien{font:400 min(3vw,4.8vh)/1.05 Anton,sans-serif;text-transform:uppercase;color:var(--ink);animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
-.quien span{display:block;font:600 clamp(15px,1.3vw,20px) Sora,sans-serif;text-transform:none;color:var(--mute);margin-top:6px}
+.quien{position:absolute;left:0;right:0;bottom:0;padding:8vh 2.4vw 3vh;background:linear-gradient(transparent,#000c 55%);font:400 min(3.2vw,5.4vh)/1.05 Anton,sans-serif;text-transform:uppercase;color:#fff;text-align:start;animation:sube .4s ease}
+@keyframes sube{from{opacity:0;transform:translateY(20px)}}
+.quien span{display:block;font:600 clamp(15px,1.3vw,20px) Sora,sans-serif;text-transform:none;color:#ddd;margin-top:6px}
 
 /* Resumen */
 .res{display:grid;gap:4vh;justify-items:center;width:min(1500px,100%)}
@@ -115,8 +116,8 @@ import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebase
 import { getFirestore, doc, onSnapshot, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { firebaseConfig, ORGANIZA } from "./config.js";
-import { CONSIGNAS, PUNTOS_POR_ACIERTO } from "./apariencias.js?v=4";
-import { normalizar, totales, consigna, imagenActual, imagenesRonda, aciertos, jugadas, accion, IMAGENES } from "./apariencias-logica.js?v=4";
+import { CONSIGNAS, PUNTOS_POR_ACIERTO } from "./apariencias.js?v=5";
+import { normalizar, totales, consigna, imagenActual, imagenesRonda, aciertos, jugadas, accion, IMAGENES } from "./apariencias-logica.js?v=5";
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -166,9 +167,8 @@ function render(e){
         <div class="ops">${boton("a")}${boton("b")}</div>
         <div class="pie">${rev ? `<div class="veredicto ${ok ? "bien" : "mal"}">${ok ? `¡Correcto! +${PUNTOS_POR_ACIERTO}` : "¡No! 0 puntos"}</div>`
           : `<div class="lead" style="margin:0;text-align:start">${e.elegida ? `Eso dice ${eq}. ¿Será?…` : `${eq} está decidiendo`}</div>`}${mando}</div>
-        ${rev && (im.nombre || im.dato) ? `<div class="quien">${esc(im.nombre)}${im.dato ? `<span>${esc(im.dato)}</span>` : ""}</div>` : ""}
       </div>
-      <div class="foto">${fotoHTML(im, e.img + 1)}</div>
+      <div class="foto">${fotoHTML(im, e.img + 1)}${rev && (im.nombre || im.dato) ? `<div class="quien">${esc(im.nombre)}${im.dato ? `<span>${esc(im.dato)}</span>` : ""}</div>` : ""}</div>
     </div>`;
   } else if (e.fase === "resumen"){
     const k = aciertos(e.ronda), n = jugadas(e);

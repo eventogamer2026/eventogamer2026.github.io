@@ -13,7 +13,7 @@ const cinco = sobre => ["a", "b"].flatMap(k => [1, 2, 3, 4, 5].map(n => ({ foto:
 export const CONSIGNAS = [
   { a: "Jugador del ascenso", b: "Cantante de cumbia", imagenes: cinco(1) },
   { a: "Político",    b: "Artista",                 imagenes: cinco(2) },
-  { a: "Actriz porno", b: "Directora de una empresa", imagenes: [
+  { a: "Actriz porno", b: "CEO", imagenes: [
     // a = actriz porno
     { foto: "apariencias/s3-alexandra_ianculescu.jpg", es: "a", nombre: "Alexandra Ianculescu", dato: "" },
     { foto: "apariencias/s3-lottie_moss.jpg", es: "a", nombre: "Lottie Moss", dato: "" },
