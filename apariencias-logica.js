@@ -1,7 +1,7 @@
 // Estado compartido de "Las apariencias engañan" (documento juegos/apariencias).
 // Se muestra una imagen por vez y el equipo dice a cuál de las dos categorías pertenece.
 // fase: "sobres" → "consigna" → "imagen" → (elegida) → "revelado" → … → "resumen" → "sobres"
-import { CONSIGNAS, PUNTOS_POR_ACIERTO, EQUIPOS_INICIALES } from "./apariencias.js?v=6";
+import { CONSIGNAS, PUNTOS_POR_ACIERTO, EQUIPOS_INICIALES } from "./apariencias.js?v=7";
 
 export const IMAGENES = 10;
 const vacia = () => Array(IMAGENES).fill(null);
@@ -55,7 +55,12 @@ export const consigna = e => e.sobre === null ? null : CONSIGNAS[e.sobre];
 const mezclar = arr => { const a = [...arr]; for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
 // Hasta 10 imágenes del sobre, en orden al azar
-export const sortear = sobre => mezclar(CONSIGNAS[sobre].imagenes.map((_, i) => i)).slice(0, IMAGENES);
+// (una imagen con primero: true sale siempre primera; sirve para probar)
+export const sortear = sobre => {
+  const im = CONSIGNAS[sobre].imagenes, orden = mezclar(im.map((_, i) => i)).slice(0, IMAGENES);
+  const p = im.findIndex(x => x.primero);
+  return p < 0 ? orden : [p, ...orden.filter(i => i !== p)].slice(0, IMAGENES);
+};
 
 export const imagenesRonda = e => {
   const c = consigna(e); if (!c || !e.orden) return [];
