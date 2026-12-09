@@ -45,64 +45,55 @@ body{background:radial-gradient(1200px 600px at 50% -20%,#2c2c2c,var(--bg) 70%);
 .op .l{display:block;font:800 clamp(14px,1.3vw,18px) Sora,sans-serif;letter-spacing:.1em;margin-bottom:10px;color:var(--mute)}
 .o{font:400 clamp(30px,3vw,50px) Anton,sans-serif;color:var(--mute)}
 
-/* Imagen */
-.ronda{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:3vw;width:min(1400px,100%);height:100%;align-items:center}
-.foto{position:relative;height:min(68vh,100%);border-radius:18px;background:#0b0b0b;border:2px solid var(--line);overflow:hidden;display:grid;place-items:center}
-.foto img{width:100%;height:100%;object-fit:contain}
-.foto .ph{display:grid;place-items:center;text-align:center;color:var(--mute);gap:10px}
-.foto .ph svg{width:28%;opacity:.5}
-.quien{position:absolute;left:0;right:0;bottom:0;padding:16px 20px;background:linear-gradient(transparent,#000d 40%);font-weight:800;font-size:clamp(18px,1.8vw,26px)}
-.quien span{display:block;font-weight:600;color:#ddd;font-size:.75em}
-.side{display:grid;gap:2.2vh}
-.cnt{display:flex;align-items:center;gap:14px;font-weight:800;color:var(--mute);font-size:clamp(16px,1.6vw,22px)}
+/* Imagen: pregunta y botones a la izquierda, foto vertical a la derecha */
+.juego{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4vw;width:min(1600px,100%);height:100%;align-items:center}
+.izq{display:grid;gap:3.4vh;align-content:center}
+.cnt{display:flex;align-items:center;gap:16px;flex-wrap:wrap;font-weight:800;color:var(--mute);font-size:clamp(16px,1.6vw,24px)}
 .dots{display:flex;gap:8px}
-.dots i{width:18px;height:18px;border-radius:50%;background:var(--line);display:block}
+.dots i{width:16px;height:16px;border-radius:50%;background:var(--line);display:block}
 .dots i.cur{background:var(--ink)}.dots i.ok{background:var(--grn)}.dots i.no{background:var(--red)}
-.pre{font:400 clamp(22px,2.2vw,34px)/1.1 Anton,sans-serif;text-transform:uppercase;color:var(--yel)}
-.ops{display:grid;gap:2vh}
-.ops .op{position:relative;padding:3vh 2vw;text-align:start;display:flex;align-items:center;gap:20px}
-.ops .op .k{flex:none;width:1.6em;height:1.6em;border-radius:12px;display:grid;place-items:center;background:currentColor;font-size:.8em}
-.ops .op .k b{color:var(--bg)}
-.ops .op.elegida{box-shadow:0 0 0 6px var(--ink)}
-.ops .op .chip{position:absolute;right:16px;top:-14px;background:var(--ink);color:var(--bg);font:800 14px Sora,sans-serif;padding:4px 12px;border-radius:99px;text-transform:none}
-.ops .op.bien{background:var(--grn);color:#062a14;border-color:var(--grn)}
-.ops .op.mal{background:var(--red);color:#2a0606;border-color:var(--red)}
-.ops .op.bien .k,.ops .op.mal .k{background:#0003}
-.ops .op.bien .k b,.ops .op.mal .k b{color:inherit}
-.ops .op.apagada{opacity:.35}
+.preg{font:400 clamp(40px,5.2vw,92px)/1.02 Anton,Impact,sans-serif;text-transform:uppercase;margin:0;text-wrap:balance}
+.preg .a{color:var(--a)}.preg .b{color:var(--b)}.preg .o{font-size:.6em;color:var(--mute)}
+.ops{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:2vw}
+.btnop{position:relative;font:400 clamp(26px,3vw,52px)/1.05 Anton,sans-serif;text-transform:uppercase;padding:4vh 1.5vw;border-radius:20px;border:5px solid currentColor;background:#00000055;color:var(--ink);text-align:center;cursor:default;transition:transform .15s,opacity .2s,background .2s}
+.btnop.a{color:var(--a)}.btnop.b{color:var(--b)}
+.btnop .k{display:block;font:800 clamp(13px,1.1vw,17px) Sora,sans-serif;letter-spacing:.12em;margin-bottom:8px;color:var(--mute)}
+.btnop.dijo{background:currentColor;transform:scale(1.04)}
+.btnop.dijo span{color:var(--bg)}
+.btnop.dijo .k{color:#0009}
+.btnop.otra{opacity:.35}
+.btnop.bien{background:var(--grn);border-color:var(--grn);color:#062a14;opacity:1}
+.btnop.mal{background:var(--red);border-color:var(--red);color:#2a0606;opacity:1}
+.btnop.bien span,.btnop.mal span,.btnop.bien .k,.btnop.mal .k{color:inherit}
+.btnop .chip{position:absolute;left:50%;top:-16px;transform:translateX(-50%);background:var(--ink);color:var(--bg);font:800 clamp(12px,1vw,15px) Sora,sans-serif;padding:4px 12px;border-radius:99px;white-space:nowrap;text-transform:none}
+body.org .btnop{cursor:pointer}
+body.org .btnop:hover{transform:scale(1.02)}
+.pie{min-height:9vh;display:flex;align-items:center;gap:20px;flex-wrap:wrap}
 .veredicto{font:400 clamp(34px,4vw,64px)/1 Anton,sans-serif;text-transform:uppercase;animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
 .veredicto.bien{color:var(--grn)}.veredicto.mal{color:var(--red)}
 @keyframes pop{from{transform:scale(.6);opacity:0}}
+.mando{font:800 16px Sora,sans-serif;padding:12px 20px;border-radius:12px;border:0;background:var(--yel);color:var(--bg);cursor:pointer}
+.foto{position:relative;height:calc(100vh - 150px);aspect-ratio:3/4;max-width:46vw;border-radius:18px;background:#0b0b0b;border:2px solid var(--line);overflow:hidden;display:grid;place-items:center;box-shadow:0 24px 60px #000b}
+.foto img{width:100%;height:100%;object-fit:cover}
+.foto .ph{display:grid;place-items:center;text-align:center;color:var(--mute);gap:10px}
+.foto .ph svg{width:40%;opacity:.5}
+.quien{position:absolute;left:0;right:0;bottom:0;padding:18px 22px;background:linear-gradient(transparent,#000d 40%);font-weight:800;font-size:clamp(20px,2vw,30px)}
+.quien span{display:block;font-weight:600;color:#ddd;font-size:.7em}
 
 /* Resumen */
-.res{display:grid;gap:4vh;justify-items:center;width:min(1300px,100%)}
-.thumbs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1.6vw;width:100%}
-.th{position:relative;aspect-ratio:4/5;border-radius:12px;overflow:hidden;background:#0b0b0b;border:4px solid var(--line)}
+.res{display:grid;gap:4vh;justify-items:center;width:min(1500px,100%)}
+.thumbs{display:flex;flex-wrap:wrap;justify-content:center;gap:1.4vw}
+.th{position:relative;height:27vh;aspect-ratio:3/4;border-radius:12px;overflow:hidden;background:#0b0b0b;border:4px solid var(--line)}
 .th img{width:100%;height:100%;object-fit:cover}
+.th .ph svg{width:50%}
 .th.ok{border-color:var(--grn)}.th.no{border-color:var(--red)}
-.th b{position:absolute;right:8px;top:8px;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:22px;color:#fff}
+.th b{position:absolute;right:6px;top:6px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:19px;color:#fff}
 .th.ok b{background:var(--grn)}.th.no b{background:var(--red)}
-/* Pares */
-.duelo{width:min(1500px,100%);display:grid;gap:2vh;align-content:center}
-.duelo .head{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
-.par{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:3vw;min-height:0}
-.cara{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:1.4vh;min-height:0}
-.cara .foto{height:52vh;min-height:0}
-.lado{position:absolute;top:12px;left:12px;background:#000b;color:var(--ink);font-weight:800;font-size:clamp(13px,1.2vw,17px);padding:4px 12px;border-radius:99px}
-.tag{border-radius:14px;padding:1.4vh 1vw;text-align:center;font:400 clamp(24px,2.8vw,46px)/1.05 Anton,sans-serif;text-transform:uppercase;border:4px solid var(--line);color:var(--mute)}
-.tag.a{color:var(--a);border-color:var(--a)}.tag.b{color:var(--b);border-color:var(--b)}
-.tag.dijo{background:#00000066;box-shadow:0 0 0 4px var(--ink)}
-.tag.bien{background:var(--grn);border-color:var(--grn);color:#062a14}
-.tag.mal{background:var(--red);border-color:var(--red);color:#2a0606}
-.pie{display:grid;place-items:center;min-height:7vh}
-.tp{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:4px;border-radius:12px;padding:4px;border:4px solid var(--line)}
-.tp .th{border:0;border-radius:8px}
-.tp.ok{border-color:var(--grn)}.tp.no{border-color:var(--red)}
-.tp b{position:absolute;right:-10px;top:-14px;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:22px;color:#fff}
-.tp.ok b{background:var(--grn)}.tp.no b{background:var(--red)}
+.th .cat{position:absolute;left:0;right:0;bottom:0;padding:6px;font:800 clamp(11px,.9vw,14px) Sora,sans-serif;text-align:center;background:#000c}
+.th .cat.a{color:var(--a)}.th .cat.b{color:var(--b)}
 .err{position:fixed;left:16px;bottom:16px;background:#000c;padding:8px 14px;border-radius:10px;font-size:14px;color:#ffb3b3}
 [hidden]{display:none!important}
-@media(max-width:800px){.par{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}.cara .foto{height:38vh}body{overflow:auto}.sobres{grid-template-columns:repeat(2,minmax(0,1fr))}.ronda,.vs{grid-template-columns:minmax(0,1fr)}.o{text-align:center}.foto{height:50vh}.bar{flex-wrap:wrap}}
+@media(max-width:800px){body{overflow:auto}.sobres{grid-template-columns:repeat(2,minmax(0,1fr))}.vs,.juego{grid-template-columns:minmax(0,1fr)}.o{text-align:center}.foto{height:55vh;max-width:100%;margin:auto;order:-1}.bar{flex-wrap:wrap}.th{height:20vh}}
 @media(prefers-reduced-motion:reduce){.entra,.veredicto{animation:none}}
 </style>
 </head>
@@ -115,10 +106,11 @@ body{background:radial-gradient(1200px 600px at 50% -20%,#2c2c2c,var(--bg) 70%);
 <div class="err" id="err" hidden></div>
 <script type="module">
 import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getFirestore, doc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import { firebaseConfig } from "./config.js";
+import { getFirestore, doc, onSnapshot, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { firebaseConfig, ORGANIZA } from "./config.js";
 import { CONSIGNAS, PUNTOS_POR_ACIERTO } from "./apariencias.js";
-import { normalizar, totales, consigna, parActual, paresRonda, aciertos, PARES } from "./apariencias-logica.js";
+import { normalizar, totales, consigna, imagenActual, imagenesRonda, aciertos, jugadas, accion, IMAGENES } from "./apariencias-logica.js";
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -139,7 +131,7 @@ function render(e){
       <div><p class="big">Elegí un sobre</p><p class="lead">Turno de <b>${eq}</b></p></div>
       <div class="sobres">${CONSIGNAS.map((_, i) => {
         const u = e.usados[i];
-        return `<div class="sobre${u ? " usado" : ""}"><span class="num">${i + 1}</span>${u ? `<span class="tag">${esc(e.equipos[u.equipo] || "")} · ${u.aciertos}/5</span>` : ""}</div>`;
+        return `<div class="sobre${u ? " usado" : ""}"><span class="num">${i + 1}</span>${u ? `<span class="tag">${esc(e.equipos[u.equipo] || "")} · ${u.aciertos}/${u.total || IMAGENES}</span>` : ""}</div>`;
       }).join("")}</div></div>`;
   } else if (e.fase === "consigna"){
     st.innerHTML = `<div style="width:100%;display:grid;justify-items:center">
@@ -147,49 +139,58 @@ function render(e){
       <div class="vs${ultimaFase !== "consigna" ? " entra" : ""}"><div class="op a"><span class="l">Opción A</span>${esc(c.a)}</div>
       <span class="o">o</span>
       <div class="op b"><span class="l">Opción B</span>${esc(c.b)}</div></div>
-      <p class="lead">${PARES} pares: una foto de cada uno. ¿Cuál es cuál? ${PUNTOS_POR_ACIERTO} puntos por par acertado.</p></div>`;
-  } else if ((e.fase === "imagen" || e.fase === "revelado") && parActual(e)){
-    const par = parActual(e), rev = e.fase === "revelado", ok = rev && e.ronda[e.img] === true;
-    // Etiqueta de cada foto: lo que dijo el equipo (antes de revelar) o lo que es (al revelar)
-    const etiqueta = lado => {
-      const real = par.ladoA === lado ? "a" : "b";
+      <p class="lead">${jugadas(e)} imágenes, una por vez. ¿${esc(c.a)} o ${esc(c.b)}? ${PUNTOS_POR_ACIERTO} puntos por acierto.</p></div>`;
+  } else if ((e.fase === "imagen" || e.fase === "revelado") && imagenActual(e)){
+    const im = imagenActual(e), rev = e.fase === "revelado", ok = rev && e.ronda[e.img] === true, n = jugadas(e);
+    const boton = k => {
+      let cl = "", chip = "";
       if (rev){
-        const dijo = e.elegida ? (e.elegida === lado ? "a" : "b") : null;
-        return `<div class="tag ${real}${dijo === real ? " bien" : " mal"}">${esc(c[real])}</div>`;
-      }
-      if (!e.elegida) return `<div class="tag q">¿${esc(c.a)} o ${esc(c.b)}?</div>`;
-      const dijo = e.elegida === lado ? "a" : "b";
-      return `<div class="tag ${dijo} dijo">${esc(c[dijo])}</div>`;
+        if (k === im.es){ cl = " bien"; chip = e.elegida === k ? `Dijo ${eq} ✓` : "Era esta"; }
+        else { cl = e.elegida === k ? " mal" : " otra"; chip = e.elegida === k ? `Dijo ${eq} ✗` : ""; }
+      } else if (e.elegida){ cl = e.elegida === k ? " dijo" : " otra"; chip = e.elegida === k ? `Dice ${eq}` : ""; }
+      return `<button class="btnop ${k}${cl}" data-k="${k}" tabindex="${org ? 0 : -1}"><span class="k">Opción ${k.toUpperCase()}</span><span>${esc(c[k])}</span>${chip ? `<em class="chip">${chip}</em>` : ""}</button>`;
     };
-    const lado = (l, im, n) => `<div class="cara">
-      <div class="foto">${fotoHTML(im, n)}<span class="lado">${l === "izq" ? "Izquierda" : "Derecha"}</span>${rev && (im.nombre || im.dato) ? `<div class="quien">${esc(im.nombre)}<span>${esc(im.dato)}</span></div>` : ""}</div>
-      ${etiqueta(l)}</div>`;
-    st.innerHTML = `<div class="duelo">
-      <div class="head">
-        <div class="cnt">Par ${e.img + 1} de ${PARES} <span class="dots">${e.ronda.map((r, i) => `<i class="${r === true ? "ok" : r === false ? "no" : i === e.img ? "cur" : ""}"></i>`).join("")}</span></div>
-        <div class="pre">¿Cuál es ${esc(c.a)} y cuál ${esc(c.b)}?</div>
+    const mando = !org ? "" : rev ? `<button class="mando" data-m="siguiente">${e.img >= n - 1 ? "Ver resumen" : "Siguiente imagen"}</button>`
+      : e.elegida ? `<button class="mando" data-m="revelar">Revelar</button>` : "";
+    st.innerHTML = `<div class="juego">
+      <div class="izq">
+        <div class="cnt">Imagen ${e.img + 1} de ${n} <span class="dots">${e.ronda.slice(0, n).map((r, i) => `<i class="${r === true ? "ok" : r === false ? "no" : i === e.img ? "cur" : ""}"></i>`).join("")}</span></div>
+        <h1 class="preg"><span class="a">¿${esc(c.a)}</span> <span class="o">o</span> <span class="b">${esc(c.b)}?</span></h1>
+        <div class="ops">${boton("a")}${boton("b")}</div>
+        <div class="pie">${rev ? `<div class="veredicto ${ok ? "bien" : "mal"}">${ok ? `¡Correcto! +${PUNTOS_POR_ACIERTO}` : "¡No! 0 puntos"}</div>`
+          : `<div class="lead" style="margin:0;text-align:start">${e.elegida ? `Eso dice ${eq}. ¿Será?…` : `${eq} está decidiendo`}</div>`}${mando}</div>
       </div>
-      <div class="par">${lado("izq", par.izq, e.img * 2 + 1)}${lado("der", par.der, e.img * 2 + 2)}</div>
-      <div class="pie">${rev ? `<div class="veredicto ${ok ? "bien" : "mal"}">${ok ? `¡Correcto! +${PUNTOS_POR_ACIERTO}` : "¡No! 0 puntos"}</div>`
-        : `<div class="lead" style="margin:0">${e.elegida ? `Eso dice ${eq}. ¿Será?…` : `${eq} está decidiendo`}</div>`}</div>
+      <div class="foto">${fotoHTML(im, e.img + 1)}${rev && (im.nombre || im.dato) ? `<div class="quien">${esc(im.nombre)}<span>${esc(im.dato)}</span></div>` : ""}</div>
     </div>`;
   } else if (e.fase === "resumen"){
-    const n = aciertos(e.ronda);
+    const k = aciertos(e.ronda), n = jugadas(e);
     st.innerHTML = `<div class="res">
-      <div><p class="big">${eq} sumó ${n * PUNTOS_POR_ACIERTO} puntos</p><p class="lead">${n} de ${PARES} pares acertados · ¿${esc(c.a)} o ${esc(c.b)}?</p></div>
-      <div class="thumbs">${paresRonda(e).map((p, i) => `<div class="tp ${e.ronda[i] ? "ok" : "no"}"><div class="th">${fotoHTML(p.izq, i * 2 + 1)}</div><div class="th">${fotoHTML(p.der, i * 2 + 2)}</div><b>${e.ronda[i] ? "✓" : "✗"}</b></div>`).join("")}</div></div>`;
+      <div><p class="big">${eq} sumó ${k * PUNTOS_POR_ACIERTO} puntos</p><p class="lead">${k} de ${n} acertadas · ¿${esc(c.a)} o ${esc(c.b)}?</p></div>
+      <div class="thumbs">${imagenesRonda(e).map((im, i) => `<div class="th ${e.ronda[i] ? "ok" : "no"}">${fotoHTML(im, i + 1)}<b>${e.ronda[i] ? "✓" : "✗"}</b><span class="cat ${im.es}">${esc(im.nombre || c[im.es])}</span></div>`).join("")}</div></div>`;
   } else {
     st.innerHTML = `<p class="lead">Faltan las fotos de este sobre.</p>`;
   }
   ultimaFase = e.fase;
 }
 
-render(normalizar(null));
+// Si esta pantalla está logueada con la cuenta organizadora, los botones también se pueden tocar acá
+let org = false, actual = normalizar(null), ref = null;
+render(actual);
 if (!String(firebaseConfig.apiKey).includes("PEGAR")){
-  const db = getFirestore(getApps().length ? getApp() : initializeApp(firebaseConfig));
-  onSnapshot(doc(db, "juegos", "apariencias"), s => { $("err").hidden = true; render(normalizar(s.exists() ? s.data() : null)); },
+  const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+  ref = doc(db, "juegos", "apariencias");
+  onSnapshot(ref, s => { $("err").hidden = true; actual = normalizar(s.exists() ? s.data() : null); render(actual); },
     () => { $("err").textContent = "Sin conexión con el juego."; $("err").hidden = false; });
+  onAuthStateChanged(getAuth(app), u => { org = !!u && u.email === ORGANIZA; document.body.classList.toggle("org", org); render(actual); });
 }
+const mover = nuevo => { if (org && ref && nuevo !== actual) setDoc(ref, nuevo).catch(() => { $("err").textContent = "No se pudo actualizar."; $("err").hidden = false; }); };
+$("stage").addEventListener("click", ev => {
+  if (!org) return;
+  const b = ev.target.closest(".btnop"), m = ev.target.closest("[data-m]");
+  if (b && actual.fase === "imagen") mover(actual.elegida === b.dataset.k ? accion.corregir(actual) : accion.elegir(actual, b.dataset.k));
+  else if (m) mover(accion[m.dataset.m](actual));
+});
 </script>
 </body>
 </html>

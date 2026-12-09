@@ -1,8 +1,8 @@
 // ─────────────────────────────────────────────────────────────
 //  "Las apariencias engañan": consignas e imágenes.
-//  Se juega de a pares: en cada uno se muestran dos fotos, una de cada
-//  categoría, y el equipo dice cuál es cuál. Cada sobre necesita
-//  5 imágenes con es: "a" y 5 con es: "b" (si hay más, se sortean).
+//  Se muestra una imagen por vez y el equipo dice a qué categoría
+//  pertenece. Cada sobre lleva 10 imágenes (mezcla libre de "a" y "b";
+//  si hay más de 10, se sortean 10). Salen en orden al azar.
 //  En cada imagen: foto (archivo en la carpeta apariencias/),
 //  es: "a" o "b" (la respuesta correcta) y, si querés, quién es
 //  y un dato que se muestra al revelar.
@@ -11,7 +11,7 @@
 const cinco = sobre => ["a", "b"].flatMap(k => [1, 2, 3, 4, 5].map(n => ({ foto: `apariencias/s${sobre}-${k}${n}.jpg`, es: k, nombre: "", dato: "" })));
 
 export const CONSIGNAS = [
-  { a: "Delincuente", b: "Jugador del ascenso",     imagenes: cinco(1) },
+  { a: "Jugador del ascenso", b: "Cantante de cumbia", imagenes: cinco(1) },
   { a: "Político",    b: "Artista",                 imagenes: cinco(2) },
   { a: "Actriz porno", b: "Directora de una empresa", imagenes: [
     // a = actriz porno
