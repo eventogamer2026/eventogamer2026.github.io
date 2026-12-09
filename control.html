@@ -182,6 +182,7 @@ $("vts").addEventListener("click", async e => {
 // Sesión
 $("login").addEventListener("click", async () => {
   const prov = new GoogleAuthProvider();
+  prov.setCustomParameters({ prompt: "select_account" });
   try { await signInWithPopup(auth, prov); }
   catch (err){
     if (err && (err.code === "auth/popup-blocked" || err.code === "auth/operation-not-supported-in-this-environment")) await signInWithRedirect(auth, prov);
@@ -192,9 +193,9 @@ getRedirectResult(auth).catch(err => { $("loginMsg").textContent = `No se pudo e
 $("logout").addEventListener("click", () => signOut(auth));
 
 onAuthStateChanged(auth, u => {
-  const ok = !!u && !u.isAnonymous && u.email === ORGANIZA;
+  const ok = !!u && !u.isAnonymous && (u.email || "").toLowerCase() === ORGANIZA.toLowerCase();
   $("loginCard").hidden = ok; $("panel").hidden = !ok;
-  if (u && !u.isAnonymous && !ok){ $("loginMsg").textContent = "Esa cuenta no es la de quien organiza."; signOut(auth); }
+  if (u && !u.isAnonymous && !ok){ $("loginMsg").textContent = `Entraste como ${u.email || "una cuenta sin correo"}, que no es la de quien organiza (${ORGANIZA}). Tocá de nuevo y elegí esa cuenta.`; signOut(auth); }
   if (ok){ $("who").textContent = u.email; if (!started){ started = true; escuchar(); montarApariencias(db, $("apar"), say); } }
 });
 </script>
