@@ -116,8 +116,8 @@ import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebase
 import { getFirestore, doc, onSnapshot, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { firebaseConfig, ORGANIZA } from "./config.js";
-import { CONSIGNAS, PUNTOS_POR_ACIERTO } from "./apariencias.js?v=12";
-import { normalizar, totales, consigna, imagenActual, imagenesRonda, aciertos, jugadas, accion, IMAGENES } from "./apariencias-logica.js?v=12";
+import { CONSIGNAS, PUNTOS_POR_ACIERTO } from "./apariencias.js?v=13";
+import { normalizar, totales, consigna, imagenActual, imagenesRonda, aciertos, jugadas, accion, IMAGENES } from "./apariencias-logica.js?v=13";
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));

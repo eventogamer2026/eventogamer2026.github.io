@@ -24,7 +24,13 @@ export const CONSIGNAS = [
     { foto: "apariencias/s1-cantante4.jpg", es: "b", nombre: "Facundo García", dato: "Grupo Migrantes" }
   ] },
   { a: "Político", b: "Estafador", imagenes: [
-    // a = político (faltan las fotos)
+    // a = político
+    { foto: "apariencias/s2-fernando_cotillo.jpg", es: "a", nombre: "Fernando Cotillo", dato: "" },
+    { foto: "apariencias/s2-marcelo_orrego.jpg", es: "a", nombre: "Marcelo Orrego", dato: "" },
+    { foto: "apariencias/s2-pablo_grasso.jpg", es: "a", nombre: "Pablo Grasso", dato: "" },
+    { foto: "apariencias/s2-sergio_ziliotto.jpg", es: "a", nombre: "Sergio Ziliotto", dato: "" },
+    { foto: "apariencias/s2-walter_cortes.jpg", es: "a", nombre: "Walter Cortés", dato: "" },
+    { foto: "apariencias/s2-carlos_saloniti.jpg", es: "a", nombre: "Carlos Saloniti", dato: "" },
     // b = estafador
     { foto: "apariencias/s2-edgar_bacchiani.jpg", es: "b", nombre: "Edgar Bacchiani", dato: "" },
     { foto: "apariencias/s2-enrique_blaskey.jpg", es: "b", nombre: "Enrique Blaskey", dato: "" },

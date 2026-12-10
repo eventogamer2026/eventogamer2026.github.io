@@ -1,7 +1,7 @@
 // Estado compartido de "Las apariencias engañan" (documento juegos/apariencias).
 // Se muestra una imagen por vez y el equipo dice a cuál de las dos categorías pertenece.
 // fase: "sobres" → "consigna" → "imagen" → (elegida) → "revelado" → … → "resumen" → "sobres"
-import { CONSIGNAS, PUNTOS_POR_ACIERTO, EQUIPOS_INICIALES } from "./apariencias.js?v=12";
+import { CONSIGNAS, PUNTOS_POR_ACIERTO, EQUIPOS_INICIALES } from "./apariencias.js?v=13";
 
 export const IMAGENES = 10;
 const vacia = () => Array(IMAGENES).fill(null);
