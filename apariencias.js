@@ -51,7 +51,18 @@ export const CONSIGNAS = [
     { foto: "apariencias/s3-melanie_perkins.jpg", es: "b", nombre: "Melanie Perkins", dato: "" },
     { foto: "apariencias/s3-sophia_amoruso.jpg", es: "b", nombre: "Sophia Amoruso", dato: "" }
   ] },
-  { a: "Escritor",    b: "Participante de Gran Hermano", imagenes: cinco(4) },
+  { a: "Premio Nobel", b: "Influencer", imagenes: [
+    { foto: "apariencias/s4-demis_hassabis.jpg", es: "a", nombre: "Demis Hassabis", dato: "Nobel de Química 2024" },
+    { foto: "apariencias/s4-john_jumper.jpg", es: "a", nombre: "John Jumper", dato: "Nobel de Química 2024" },
+    { foto: "apariencias/s4-han_kang.jpg", es: "a", nombre: "Han Kang", dato: "Nobel de Literatura 2024" },
+    { foto: "apariencias/s4-emmanuelle_charpentier.jpg", es: "a", nombre: "Emmanuelle Charpentier", dato: "Nobel de Química 2020" },
+    { foto: "apariencias/s4-doctor_mike.jpg", es: "b", nombre: "Doctor Mike", dato: "Médico influencer · YouTube e Instagram" },
+    { foto: "apariencias/s4-babs_costello.jpg", es: "b", nombre: "Babs Costello", dato: "\"Brunch with Babs\" · TikTok e Instagram" },
+    { foto: "apariencias/s4-ali_abdaal.jpg", es: "b", nombre: "Ali Abdaal", dato: "Youtuber de productividad" },
+    { foto: "apariencias/s4-matt_davella.jpg", es: "b", nombre: "Matt D'Avella", dato: "Youtuber de minimalismo" },
+    { foto: "apariencias/s4-mark_rober.jpg", es: "b", nombre: "Mark Rober", dato: "Youtuber de ciencia · ex-NASA" },
+    { foto: "apariencias/s4-hank_green.jpg", es: "b", nombre: "Hank Green", dato: "Divulgador en YouTube y TikTok" }
+  ] },
 ];
 
 export const PUNTOS_POR_ACIERTO = 10;
