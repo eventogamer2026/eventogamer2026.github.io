@@ -83,19 +83,6 @@ body.modo-img .foto{position:fixed;top:0;right:0;width:50vw;height:100vh;backgro
 .foto img{width:100%;height:100%;object-fit:contain;display:block}
 .foto .ph{display:grid;place-items:center;text-align:center;color:var(--mute);gap:10px;width:100%}
 .foto .ph svg{width:40%;opacity:.5}
-/* Carta que se da vuelta para mostrar la evidencia */
-.carta{position:absolute;inset:0;perspective:2200px}
-.carta .giro{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.4,.1,.2,1)}
-.carta.volteada .giro{transform:rotateY(180deg)}
-.cara{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:grid;place-items:center;background:var(--bg)}
-.cara.dorso{transform:rotateY(180deg)}
-.cara img{width:100%;height:100%;object-fit:contain;display:block}
-.cara .ph{display:grid;place-items:center;text-align:center;color:var(--mute);gap:10px;width:100%}
-.cara .ph svg{width:40%;opacity:.5}
-.evid{position:absolute;right:2.4vw;bottom:3vh;z-index:2;font:400 min(2.4vw,4vh)/1 Anton,sans-serif;text-transform:uppercase;letter-spacing:.04em;padding:1.4vh 1.4vw;border-radius:12px;border:3px solid var(--yel);background:#000b;color:var(--yel);animation:sube .4s ease}
-.evid.on{background:var(--yel);color:var(--bg)}
-body.org .evid{cursor:pointer}
-.quien{z-index:2}
 .quien{position:absolute;left:0;right:0;bottom:0;padding:8vh 2.4vw 3vh;background:linear-gradient(transparent,#000c 55%);font:400 min(3.2vw,5.4vh)/1.05 Anton,sans-serif;text-transform:uppercase;color:#fff;text-align:start;animation:sube .4s ease}
 @keyframes sube{from{opacity:0;transform:translateY(20px)}}
 .quien span{display:block;font:600 clamp(15px,1.3vw,20px) Sora,sans-serif;text-transform:none;color:#ddd;margin-top:6px}
@@ -129,8 +116,8 @@ import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebase
 import { getFirestore, doc, onSnapshot, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { firebaseConfig, ORGANIZA } from "./config.js";
-import { CONSIGNAS, PUNTOS_POR_ACIERTO } from "./apariencias.js?v=7";
-import { normalizar, totales, consigna, imagenActual, evidencia, imagenesRonda, aciertos, jugadas, accion, IMAGENES } from "./apariencias-logica.js?v=7";
+import { CONSIGNAS, PUNTOS_POR_ACIERTO } from "./apariencias.js?v=8";
+import { normalizar, totales, consigna, imagenActual, imagenesRonda, aciertos, jugadas, accion, IMAGENES } from "./apariencias-logica.js?v=8";
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -142,7 +129,7 @@ function marcador(e){
   $("score").innerHTML = e.equipos.map((n, i) => `<div class="team${i === e.turno ? " on" : ""}">${i === e.turno ? "<small>Juega</small>" : ""}<span>${esc(n)}</span><b>${t[i]}</b></div>`).join("");
 }
 
-let ultimaFase = "", ultimaClave = "", ultimoVolteo = false;
+let ultimaFase = "";
 function render(e){
   marcador(e);
   document.body.classList.toggle("modo-img", (e.fase === "imagen" || e.fase === "revelado") && !!imagenActual(e) && innerWidth > 800);
@@ -162,10 +149,6 @@ function render(e){
       <div class="op b"><span class="l">Opción B</span>${esc(c.b)}</div></div>
       <p class="lead">${jugadas(e)} imágenes, una por vez. ¿${esc(c.a)} o ${esc(c.b)}? ${PUNTOS_POR_ACIERTO} puntos por acierto.</p></div>`;
   } else if ((e.fase === "imagen" || e.fase === "revelado") && imagenActual(e)){
-    // Si recién se dio vuelta (misma imagen), dibujar en el estado anterior y animar el giro
-    const clave = `${e.sobre}-${e.img}`, animar = clave === ultimaClave && e.volteada !== ultimoVolteo;
-    ultimaClave = clave; ultimoVolteo = e.volteada;
-    if (animar) requestAnimationFrame(() => requestAnimationFrame(() => $("carta")?.classList.toggle("volteada", e.volteada)));
     const im = imagenActual(e), rev = e.fase === "revelado", ok = rev && e.ronda[e.img] === true, n = jugadas(e);
     const boton = k => {
       let cl = "", chip = "";
@@ -185,14 +168,7 @@ function render(e){
         <div class="pie">${rev ? `<div class="veredicto ${ok ? "bien" : "mal"}">${ok ? `¡Correcto! +${PUNTOS_POR_ACIERTO}` : "¡No! 0 puntos"}</div>`
           : `<div class="lead" style="margin:0;text-align:start">${e.elegida ? `Eso dice ${eq}. ¿Será?…` : `${eq} está decidiendo`}</div>`}${mando}</div>
       </div>
-      <div class="foto">
-        <div class="carta${(animar ? !e.volteada : e.volteada) ? " volteada" : ""}" id="carta"><div class="giro">
-          <div class="cara frente">${fotoHTML(im, e.img + 1)}</div>
-          <div class="cara dorso">${e.elegida ? `<img src="${esc(evidencia(im))}" alt="Evidencia" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><div class="ph" hidden>${SIL}<span>Falta la foto de evidencia</span></div>` : ""}</div>
-        </div></div>
-        ${rev && (im.nombre || im.dato) ? `<div class="quien">${esc(im.nombre)}${im.dato ? `<span>${esc(im.dato)}</span>` : ""}</div>` : ""}
-        ${e.elegida ? `<button class="evid${e.volteada ? " on" : ""}" data-m="voltear" tabindex="${org ? 0 : -1}">${e.volteada ? "Ver la foto" : "Evidencia"}</button>` : ""}
-      </div>
+      <div class="foto">${fotoHTML(im, e.img + 1)}${rev && (im.nombre || im.dato) ? `<div class="quien">${esc(im.nombre)}${im.dato ? `<span>${esc(im.dato)}</span>` : ""}</div>` : ""}</div>
     </div>`;
   } else if (e.fase === "resumen"){
     const k = aciertos(e.ronda), n = jugadas(e);

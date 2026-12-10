@@ -15,7 +15,7 @@ export const CONSIGNAS = [
   { a: "Político",    b: "Artista",                 imagenes: cinco(2) },
   { a: "Actriz porno", b: "CEO", imagenes: [
     // a = actriz porno
-    { foto: "apariencias/s3-alexandra_ianculescu.jpg", es: "a", nombre: "Alexandra Ianculescu", dato: "", primero: true },
+    { foto: "apariencias/s3-alexandra_ianculescu.jpg", es: "a", nombre: "Alexandra Ianculescu", dato: "" },
     { foto: "apariencias/s3-lottie_moss.jpg", es: "a", nombre: "Lottie Moss", dato: "" },
     { foto: "apariencias/s3-maitland_ward.jpg", es: "a", nombre: "Maitland Ward", dato: "" },
     { foto: "apariencias/s3-tana_mongeau.jpg", es: "a", nombre: "Tana Mongeau", dato: "" },

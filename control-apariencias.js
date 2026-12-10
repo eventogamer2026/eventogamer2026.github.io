@@ -1,7 +1,7 @@
 // Panel del control remoto para "Las apariencias engañan".
 import { doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import { CONSIGNAS, PUNTOS_POR_ACIERTO } from "./apariencias.js?v=7";
-import { estadoInicial, normalizar, totales, consigna, imagenActual, aciertos, jugadas, accion } from "./apariencias-logica.js?v=7";
+import { CONSIGNAS, PUNTOS_POR_ACIERTO } from "./apariencias.js?v=8";
+import { estadoInicial, normalizar, totales, consigna, imagenActual, aciertos, jugadas, accion } from "./apariencias-logica.js?v=8";
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
@@ -32,11 +32,11 @@ export function montarApariencias(db, box, say){
       paso = `<p class="msg">Imagen ${e.img + 1} de ${n} · solo vos ves esto: es <b>${esc(c[im.es])}</b>${im.nombre ? ` (${esc(im.nombre)})` : ""}.</p>
         <p class="msg">¿Qué dijo ${eq}?</p>
         <div class="secs">${["a", "b"].map(k => `<button class="sec${e.elegida === k ? " on" : ""}" data-act="elegir" data-k="${k}"><span>${esc(c[k])}</span><small>${e.elegida === k ? "Elegida" : ""}</small></button>`).join("")}</div>
-        <div class="row"><button class="btn pri" data-act="revelar"${e.elegida ? "" : " disabled"}>Revelar</button>${e.elegida ? `<button class="btn" data-act="voltear">${e.volteada ? "Volver a la foto" : "Evidencia"}</button><button class="btn" data-act="corregir">Corregir</button>` : ""}</div>`;
+        <div class="row"><button class="btn pri" data-act="revelar"${e.elegida ? "" : " disabled"}>Revelar</button>${e.elegida ? `<button class="btn" data-act="corregir">Corregir</button>` : ""}</div>`;
     } else if (e.fase === "revelado"){
       const ok = e.ronda[e.img] === true, ultima = e.img >= n - 1;
       paso = `<p class="msg">Imagen ${e.img + 1}: <b>${ok ? `acierto, +${PUNTOS_POR_ACIERTO}` : "error, 0"}</b></p>
-        <div class="row"><button class="btn" data-act="voltear">${e.volteada ? "Volver a la foto" : "Evidencia"}</button><button class="btn pri" data-act="siguiente">${ultima ? "Ver resumen de la ronda" : `Mostrar la imagen ${e.img + 2}`}</button></div>`;
+        <div class="row"><button class="btn pri" data-act="siguiente">${ultima ? "Ver resumen de la ronda" : `Mostrar la imagen ${e.img + 2}`}</button></div>`;
     } else if (e.fase === "resumen"){
       paso = `<p class="msg">${eq} hizo <b>${aciertos(e.ronda)} de ${n}</b> (${aciertos(e.ronda) * PUNTOS_POR_ACIERTO} puntos).</p>
         <div class="row"><button class="btn pri" data-act="cerrar">Terminar ronda y volver a los sobres</button></div>`;
