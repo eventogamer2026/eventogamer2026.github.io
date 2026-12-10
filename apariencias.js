@@ -18,10 +18,10 @@ export const CONSIGNAS = [
     { foto: "apariencias/s1-pablo_chavarria.jpg", es: "a", nombre: "Pablo Chavarría", dato: "" },
     { foto: "apariencias/s1-sanchez_sotelo.jpg", es: "a", nombre: "Juan Sánchez Sotelo", dato: "" },
     { foto: "apariencias/s1-agustin_lavezzi.jpg", es: "a", nombre: "Agustín Lavezzi", dato: "" },
-    { foto: "apariencias/s1-cantante1.jpg", es: "b", nombre: "", dato: "" }, // falta el nombre
-    { foto: "apariencias/s1-cantante2.jpg", es: "b", nombre: "", dato: "" }, // falta el nombre
-    { foto: "apariencias/s1-cantante3.jpg", es: "b", nombre: "", dato: "" }, // falta el nombre
-    { foto: "apariencias/s1-cantante4.jpg", es: "b", nombre: "", dato: "" } // falta el nombre
+    { foto: "apariencias/s1-cantante1.jpg", es: "b", nombre: "Rocco Gang", dato: "Rocco Canataro" },
+    { foto: "apariencias/s1-cantante2.jpg", es: "b", nombre: "Treze YT", dato: "Ezequiel Gutiérrez" },
+    { foto: "apariencias/s1-cantante3.jpg", es: "b", nombre: "Peipper", dato: "" },
+    { foto: "apariencias/s1-cantante4.jpg", es: "b", nombre: "Facundo García", dato: "Grupo Migrantes" }
   ] },
   { a: "Político",    b: "Artista",                 imagenes: cinco(2) },
   { a: "Actriz porno", b: "CEO", imagenes: [

@@ -1,7 +1,7 @@
 // Panel del control remoto para "Las apariencias engañan".
 import { doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import { CONSIGNAS, PUNTOS_POR_ACIERTO } from "./apariencias.js?v=9";
-import { estadoInicial, normalizar, totales, consigna, imagenActual, aciertos, jugadas, accion } from "./apariencias-logica.js?v=9";
+import { CONSIGNAS, PUNTOS_POR_ACIERTO } from "./apariencias.js?v=10";
+import { estadoInicial, normalizar, totales, consigna, imagenActual, aciertos, jugadas, accion } from "./apariencias-logica.js?v=10";
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
