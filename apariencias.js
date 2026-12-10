@@ -11,7 +11,18 @@
 const cinco = sobre => ["a", "b"].flatMap(k => [1, 2, 3, 4, 5].map(n => ({ foto: `apariencias/s${sobre}-${k}${n}.jpg`, es: k, nombre: "", dato: "" })));
 
 export const CONSIGNAS = [
-  { a: "Jugador del ascenso", b: "Cantante de cumbia", imagenes: cinco(1) },
+  { a: "Futbolista del ascenso", b: "Cantante de cumbia", imagenes: [
+    { foto: "apariencias/s1-mauri_cachi.jpg", es: "a", nombre: "Mauri Cachi", dato: "" },
+    { foto: "apariencias/s1-matias_garcia.jpg", es: "a", nombre: "Matías García", dato: "" },
+    { foto: "apariencias/s1-martin_pino.jpg", es: "a", nombre: "Martín Pino", dato: "" },
+    { foto: "apariencias/s1-pablo_chavarria.jpg", es: "a", nombre: "Pablo Chavarría", dato: "" },
+    { foto: "apariencias/s1-sanchez_sotelo.jpg", es: "a", nombre: "Juan Sánchez Sotelo", dato: "" },
+    { foto: "apariencias/s1-agustin_lavezzi.jpg", es: "a", nombre: "Agustín Lavezzi", dato: "" },
+    { foto: "apariencias/s1-cantante1.jpg", es: "b", nombre: "", dato: "" }, // falta el nombre
+    { foto: "apariencias/s1-cantante2.jpg", es: "b", nombre: "", dato: "" }, // falta el nombre
+    { foto: "apariencias/s1-cantante3.jpg", es: "b", nombre: "", dato: "" }, // falta el nombre
+    { foto: "apariencias/s1-cantante4.jpg", es: "b", nombre: "", dato: "" } // falta el nombre
+  ] },
   { a: "Político",    b: "Artista",                 imagenes: cinco(2) },
   { a: "Actriz porno", b: "CEO", imagenes: [
     // a = actriz porno
