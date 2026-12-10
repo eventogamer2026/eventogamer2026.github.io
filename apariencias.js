@@ -27,13 +27,13 @@ export const CONSIGNAS = [
   { a: "Actriz porno", b: "CEO", imagenes: [
     // a = actriz porno
     { foto: "apariencias/s3-alexandra_ianculescu.jpg", es: "a", nombre: "Alexandra Ianculescu", dato: "" },
-    { foto: "apariencias/s3-lottie_moss.jpg", es: "a", nombre: "Lottie Moss", dato: "" },
     { foto: "apariencias/s3-maitland_ward.jpg", es: "a", nombre: "Maitland Ward", dato: "" },
     { foto: "apariencias/s3-tana_mongeau.jpg", es: "a", nombre: "Tana Mongeau", dato: "" },
     { foto: "apariencias/s3-killer_katrin.jpg", es: "a", nombre: "Killer Katrin", dato: "" },
+    { foto: "apariencias/s3-ariella_ferrera.jpg", es: "a", nombre: "Ariella Ferrera", dato: "" },
+    { foto: "apariencias/s3-sophie_dee.jpg", es: "a", nombre: "Sophie Dee", dato: "" },
     // b = directora de una empresa (CEO)
     { foto: "apariencias/s3-hilary_rowland.jpg", es: "b", nombre: "Hilary Rowland", dato: "" },
-    { foto: "apariencias/s3-jennifer_hyman.jpg", es: "b", nombre: "Jennifer Hyman", dato: "" },
     { foto: "apariencias/s3-marissa_mayer.jpg", es: "b", nombre: "Marissa Mayer", dato: "" },
     { foto: "apariencias/s3-melanie_perkins.jpg", es: "b", nombre: "Melanie Perkins", dato: "" },
     { foto: "apariencias/s3-sophia_amoruso.jpg", es: "b", nombre: "Sophia Amoruso", dato: "" }
