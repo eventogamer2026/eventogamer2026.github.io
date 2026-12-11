@@ -6,21 +6,31 @@
 export const TIEMPO = 20; // segundos por pregunta
 
 export const PREGUNTAS = [
-  { texto: "En el arcade “Captain America and The Avengers” (Data East, 1991), ¿cuál de estos Vengadores NO se podía elegir como personaje?",
-    opciones: ["Iron Man", "Hawkeye", "Visión", "Thor"], correcta: 3 },
-  { texto: "¿Qué prócer aparece en el billete de 20.000 pesos argentinos?",
-    opciones: ["Sarmiento", "Juan Bautista Alberdi", "Belgrano", "Güemes"], correcta: 1 },
-  { bonus: true, texto: "¿Cuál es la fecha exacta del gran casamiento gamer 2027?",
+  { emoji: "villano", texto: "¿Cuál de estos villanos NO es de Marvel?",
+    opciones: ["Mysterio", "Ultrón", "Cráneo Rojo", "Darkseid"], correcta: 3 },
+  { emoji: "billete", texto: "¿Qué prócer aparece en el billete de 20.000 pesos argentinos?",
+    opciones: ["Domingo Faustino Sarmiento", "Juan Bautista Alberdi", "Manuel Belgrano", "Martín Miguel de Güemes"], correcta: 1 },
+  { bonus: true, emoji: "anillo", texto: "¿Cuál es la fecha exacta del gran casamiento gamer 2027?",
     respuesta: "19/03/2027", nota: "También se hubiese aceptado 05/09/27 como respuesta correcta" },
-  { texto: "¿Cuál fue el resultado, tras el tiempo suplementario, de la final del Mundial 2006 entre Italia y Francia?",
+  { emoji: "pelota", texto: "¿Cuál fue el resultado, tras el tiempo suplementario, de la final del Mundial 2006 entre Italia y Francia?",
     opciones: ["0-0", "1-1", "2-1 Italia", "1-0 Italia"], correcta: 1 },
-  { texto: "¿Cuál es el total de publicaciones de Instagram de los 9 miembros de Polémica en el Bar?",
+  { emoji: "camara", texto: "¿Cuál es el total de publicaciones de Instagram de los 9 miembros de Polémica en el Bar combinados?",
     opciones: ["734", "1.388", "1.041", "1.927"], correcta: 2 },
 ];
 
 // Número visible de cada pregunta ("Pregunta 3 de 4"); la bonus no cuenta
 export const TOTAL_NORMALES = PREGUNTAS.filter(p => !p.bonus).length;
 export const numero = idx => PREGUNTAS.slice(0, idx + 1).filter(p => !p.bonus).length;
+
+// Íconos negros de cada categoría (dibujados, para que se vean igual en cualquier tele)
+const T = `fill="none" stroke="#111" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"`;
+export const ICONOS = {
+  villano: `<svg viewBox="0 0 48 48"><path ${T} d="M4 20c6-6 14-6 20-2 6-4 14-4 20 2-1 9-6 14-12 14-4 0-6-3-8-6-2 3-4 6-8 6-6 0-11-5-12-14z"/><path fill="#111" d="M11 22c3-2 6-2 8 1-3 2-6 2-8-1zM37 22c-3-2-6-2-8 1 3 2 6 2 8-1z"/></svg>`,
+  billete: `<svg viewBox="0 0 48 48"><rect ${T} x="3" y="12" width="42" height="24" rx="3"/><circle ${T} cx="24" cy="24" r="6.5"/><path ${T} d="M9 18v0M39 30v0"/></svg>`,
+  anillo: `<svg viewBox="0 0 48 48"><circle ${T} cx="24" cy="30" r="13"/><path ${T} d="M17 9h14l-7 8z"/></svg>`,
+  pelota: `<svg viewBox="0 0 48 48"><circle ${T} cx="24" cy="24" r="20"/><path fill="#111" d="M24 15l7 5-2.7 8h-8.6L17 20z"/><path ${T} d="M24 15V5M31 20l9-4M28.3 28l5 8M19.7 28l-5 8M17 20l-9-4"/></svg>`,
+  camara: `<svg viewBox="0 0 48 48"><path ${T} d="M5 16h9l3-5h14l3 5h9v22H5z"/><circle ${T} cx="24" cy="26" r="7.5"/></svg>`,
+};
 
 // Colores y formas al estilo Kahoot
 export const COLORES = ["#e21b3c", "#1368ce", "#d89e00", "#26890c"];
