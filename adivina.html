@@ -87,8 +87,14 @@ function pintarTurno(){
   $("score").innerHTML = EQUIPOS.map((q, i) => `<div class="team${i === e.turno ? " on" : ""}">${i === e.turno ? "<small>Juega</small>" : ""}<span>${esc(q.nombre)}</span><b>${totalEquipo(e, i === 0 ? ev.a : ev.b)}</b></div>`).join("");
 }
 
+let escena = "";
 function pintar(){
   pintarTurno();
+  // La escena (sobres o tarjeta) solo se redibuja si cambió el sobre abierto o los usados;
+  // así cargar puntajes no hace que la tarjeta vuelva a entrar
+  const k = JSON.stringify([e.abierto, e.usados]);
+  if (k === escena) return;
+  escena = k;
   const reglas = `<section class="reglas"><h2>¿Cómo se juega?</h2><ol>${COMO_SE_JUEGA.map(p => `<li>${esc(p)}</li>`).join("")}</ol></section>`;
   let der;
   if (e.abierto === null){

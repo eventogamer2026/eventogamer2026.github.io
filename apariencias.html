@@ -174,7 +174,7 @@ function render(e){
       <div class="vs${ultimaFase !== "consigna" ? " entra" : ""}"><div class="op a">${esc(c.a)}</div>
       <span class="o">o</span>
       <div class="op b">${esc(c.b)}</div></div>
-      <p class="lead bajo">${jugadas(e)} imágenes, una por vez. ¿${esc(c.a)} o ${esc(c.b)}? ${PUNTOS_POR_ACIERTO} puntos por acierto.</p></div>`;
+      <p class="lead bajo">${jugadas(e)} imágenes, una por vez. ¿${esc(c.a)} o ${esc(c.b)}?<br>${PUNTOS_POR_ACIERTO} puntos por acierto.</p></div>`;
   } else if ((e.fase === "imagen" || e.fase === "revelado") && imagenActual(e)){
     const im = imagenActual(e), rev = e.fase === "revelado", ok = rev && e.ronda[e.img] === true, n = jugadas(e);
     const boton = k => {
