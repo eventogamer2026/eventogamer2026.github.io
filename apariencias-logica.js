@@ -9,7 +9,7 @@ const vacia = () => Array(IMAGENES).fill(null);
 export const estadoInicial = () => ({
   fase: "sobres",
   equipos: [...EQUIPOS_INICIALES],
-  turno: 0,
+  turno: 1, // empieza Team Jason (en Adiviná la cifra empieza Team Lucía)
   sobre: null,
   orden: null,      // índices de las imágenes del sobre, en el orden en que salen
   img: 0,           // posición actual dentro de orden

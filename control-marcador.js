@@ -1,6 +1,6 @@
 // Tarjeta del panel: marcador general y botón para revelar al ganador en la tele (documento juegos/final)
 import { doc, setDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import { marcador, ganador, JUEGOS_MARCADOR } from "./marcador.js?v=2";
+import { marcador, ganador, JUEGOS_MARCADOR } from "./marcador.js?v=3";
 import { DESEMPATE, normalizarDesempate } from "./desempate.js?v=1";
 
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);

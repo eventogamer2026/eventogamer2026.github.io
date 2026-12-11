@@ -137,9 +137,9 @@ import { STICKERS } from "./stickers.js";
 import { SECCIONES } from "./secciones.js";
 import { montarApariencias } from "./control-apariencias.js?v=18";
 import { AMIGOS, EQUIPOS, normalizarEvento, sortearEquipos } from "./evento.js?v=1";
-import { montarAdivina } from "./control-adivina.js?v=5";
-import { montarMarcador } from "./control-marcador.js?v=3";
-import { montarDesafio } from "./control-desafio.js?v=2";
+import { montarAdivina } from "./control-adivina.js?v=6";
+import { montarMarcador } from "./control-marcador.js?v=4";
+import { montarDesafio } from "./control-desafio.js?v=3";
 
 const $ = id => document.getElementById(id);
 const ITEMS = { disfraz: DISFRACES, sticker: STICKERS };
@@ -260,7 +260,7 @@ $("evento").addEventListener("click", async e => {
     await guardarEvento({ ...ev, ...sortearEquipos(ev.presentes), fase: "sorteo", sorteo: Date.now() });
     // La tele pasa al inicio, donde se ve el sorteo; y los equipos del juego toman los nombres de GTA VI
     try { await setDoc(tv, { seccion: "inicio", hora: serverTimestamp() }); } catch (err){}
-    try { await setDoc(doc(db, "juegos", "apariencias"), { equipos: EQUIPOS.map(x => x.nombre) }, { merge: true }); } catch (err){}
+    try { await setDoc(doc(db, "juegos", "apariencias"), { equipos: EQUIPOS.map(x => x.nombre), turno: 1 }, { merge: true }); await setDoc(doc(db, "juegos", "adivina"), { turno: 0 }, { merge: true }); } catch (err){}
   } else if (b?.dataset.ev === "inicio") guardarEvento({ ...ev, fase: "equipos" });
   else if (b?.dataset.ev === "llegada") guardarEvento({ ...ev, fase: "llegada" });
 });

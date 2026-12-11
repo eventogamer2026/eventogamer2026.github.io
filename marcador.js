@@ -1,7 +1,7 @@
 // Marcador general: suma, por equipo, los puntos de "Adiviná la cifra" y de "Las apariencias engañan".
 // Equipo 0 = Team Lucía (integrantes evento.a) · Equipo 1 = Team Jason (integrantes evento.b)
-import { normalizarAdivina, totalEquipo } from "./adivina.js?v=5";
-import { normalizar as normalizarApariencias, totales as totalesApariencias } from "./apariencias-logica.js?v=18";
+import { normalizarAdivina, totalEquipo } from "./adivina.js?v=6";
+import { normalizar as normalizarApariencias, totales as totalesApariencias } from "./apariencias-logica.js?v=19";
 import { EQUIPOS, normalizarEvento } from "./evento.js?v=1";
 
 export const JUEGOS_MARCADOR = ["Adiviná la cifra", "Las apariencias engañan"];

@@ -1,6 +1,6 @@
 // Tarjeta del panel para "Adiviná la cifra" (documento juegos/adivina)
 import { doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import { SOBRES_CIFRA, adivinaInicial, normalizarAdivina, totalEquipo } from "./adivina.js?v=5";
+import { SOBRES_CIFRA, adivinaInicial, normalizarAdivina, totalEquipo } from "./adivina.js?v=6";
 import { EQUIPOS, normalizarEvento } from "./evento.js?v=1";
 
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -35,7 +35,6 @@ export function montarAdivina(db, box, say){
     box.innerHTML = `<p class="msg">Juega: <b>${equipo(e.turno)}</b>${e.abierto !== null ? ` · en la tele: sobre ${e.abierto + 1} abierto (${SOBRES_CIFRA[e.abierto].categoria}).` : "."}</p>
       <div class="secs">${SOBRES_CIFRA.map((s, i) => `<button class="sec${e.abierto === i ? " on" : ""}" data-ad="abrir" data-i="${i}"${e.turno === null ? " disabled" : ""}><span>Sobre ${i + 1}</span><small>${e.abierto === i ? "Abierto" : e.usados[i] ? `Usado · ${s.categoria}` : s.categoria}</small></button>`).join("")}</div>
       <div class="row" style="margin-top:12px">
-        <button class="btn${e.turno === null ? " pri" : ""}" data-ad="sortear">${e.turno === null ? "Sortear qué equipo juega" : "Volver a sortear el equipo"}</button>
         ${e.abierto !== null ? `<button class="btn pri" data-ad="cerrar">Volver a los sobres (pasa el turno)</button>` : ""}
       </div>
       <h3 class="pth">Puntajes</h3>
@@ -54,8 +53,7 @@ export function montarAdivina(db, box, say){
   box.addEventListener("click", evt => {
     const b = evt.target.closest("[data-ad]"); if (!b) return;
     const a = b.dataset.ad;
-    if (a === "sortear") guardar({ ...e, turno: Math.random() < .5 ? 0 : 1, sorteo: Date.now() });
-    else if (a === "abrir") guardar({ ...e, abierto: +b.dataset.i });
+    if (a === "abrir") guardar({ ...e, abierto: +b.dataset.i });
     else if (a === "cerrar"){ const u = [...e.usados]; u[e.abierto] = true; guardar({ ...e, abierto: null, usados: u, turno: e.turno === null ? null : 1 - e.turno }); }
     else if (a === "excluir"){ const n = b.dataset.n; guardar({ ...e, excluidos: e.excluidos.includes(n) ? e.excluidos.filter(x => x !== n) : [...e.excluidos, n] }); }
     else if (a === "reinicio"){ pide = true; pintar(); }

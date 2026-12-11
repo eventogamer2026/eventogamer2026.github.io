@@ -35,10 +35,10 @@ export const SOBRES_CIFRA = [
 
 // Estado en el documento juegos/adivina
 // puntos: { nombre: número }  ·  excluidos: nombres cuyo puntaje no suma (equipos impares)
-export const adivinaInicial = () => ({ turno: null, sorteo: 0, abierto: null, usados: SOBRES_CIFRA.map(() => false), puntos: {}, excluidos: [] });
+export const adivinaInicial = () => ({ turno: 0, sorteo: 0, abierto: null, usados: SOBRES_CIFRA.map(() => false), puntos: {}, excluidos: [] });
 export function normalizarAdivina(s){
   const e = { ...adivinaInicial(), ...(s || {}) };
-  if (e.turno !== 0 && e.turno !== 1) e.turno = null;
+  if (e.turno !== 0 && e.turno !== 1) e.turno = 0; // empieza Team Lucía
   if (!SOBRES_CIFRA[e.abierto]) e.abierto = null;
   e.usados = SOBRES_CIFRA.map((_, i) => Array.isArray(e.usados) && e.usados[i] === true);
   const p = {};

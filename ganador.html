@@ -48,7 +48,7 @@ header p{margin:1.4vh 0 0;font-weight:700;letter-spacing:.3em;text-transform:upp
 import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getFirestore, doc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { firebaseConfig } from "./config.js";
-import { marcador, ganador, JUEGOS_MARCADOR } from "./marcador.js?v=2";
+import { marcador, ganador, JUEGOS_MARCADOR } from "./marcador.js?v=3";
 
 const $ = id => document.getElementById(id);
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
