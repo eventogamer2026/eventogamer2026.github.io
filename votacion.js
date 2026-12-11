@@ -45,7 +45,7 @@ export function iniciarVotacion(VOTACION, ITEMS){
 
   function status(){
     if (!myId) return;
-    if (isScreen()){ msg.className = "msg"; msg.textContent = abierta ? "Puntos en vivo." : "Votación cerrada. Estos son los resultados finales."; return; }
+    if (isScreen()){ msg.className = "msg"; msg.textContent = abierta ? "" : "Votación cerrada. Estos son los resultados finales."; return; }
     if (!abierta){ msg.className = "msg"; msg.textContent = saved ? `La votación cerró. Tu podio: ${saved.map(nombre).join(", ")}.` : "La votación está cerrada."; return; }
     msg.className = saved ? "msg ok" : "msg";
     msg.textContent = saved ? `Tu podio: 1° ${nombre(saved[0])}, 2° ${nombre(saved[1])}, 3° ${nombre(saved[2])}. Podés cambiarlo y volver a enviar.` : "Todavía no votaste.";
@@ -54,6 +54,10 @@ export function iniciarVotacion(VOTACION, ITEMS){
   function render(){
     const screen = isScreen();
     document.body.classList.toggle("screen", screen);
+    // Mientras la votación está abierta no se muestran puntos; al cerrarla, la tele muestra solo el podio
+    document.body.classList.toggle("abierta", abierta);
+    document.body.classList.toggle("res", screen && !abierta);
+    const podio = [...points.keys()].filter(i => points[i] > 0).sort((a, b) => points[b] - points[a] || a - b).slice(0, 3);
     $("mode").textContent = screen ? "Modo votar" : "Modo pantalla";
     $("mode").href = screen ? "#votar" : "#pantalla";
     $("sub").textContent = screen ? $("sub").dataset.screen : $("sub").dataset.vote;
@@ -74,8 +78,12 @@ export function iniciarVotacion(VOTACION, ITEMS){
       el.querySelectorAll(".pick,.medal").forEach(t => t.remove());
       const ph = el.querySelector(".ph");
       if (!screen && pos >= 0) ph.insertAdjacentHTML("beforeend", `<span class="pick p${pos}">${LUGAR[pos]}</span>`);
-      if (rk[i] >= 0 && rk[i] < 3) ph.insertAdjacentHTML("beforeend", `<span class="medal m${rk[i]}">${LUGAR[rk[i]]} lugar</span>`);
+      if (!abierta && rk[i] >= 0 && rk[i] < 3) ph.insertAdjacentHTML("beforeend", `<span class="medal m${rk[i]}">${LUGAR[rk[i]]} lugar</span>`);
+      const k = podio.indexOf(i);
+      el.classList.toggle("out", k < 0);
+      el.style.order = abierta || k < 0 ? "" : k;
     });
+    encajar();
     const same = saved && draft.length === 3 && draft.every((v, k) => v === saved[k]);
     $("go").disabled = draft.length < 3 || busy || !abierta || same;
     $("go").textContent = saved ? "Cambiar mi podio" : "Enviar mi podio";
@@ -85,6 +93,27 @@ export function iniciarVotacion(VOTACION, ITEMS){
     if ($("lb").classList.contains("on")) showBig();
     status();
   }
+
+  // En la tele: elige cuántas columnas usar para que todas las tarjetas entren sin scrollear
+  function encajar(){
+    if (!isScreen()){ grid.style.gridTemplateColumns = ""; return; }
+    const vis = [...grid.querySelectorAll(".c")].filter(c => !(document.body.classList.contains("res") && c.classList.contains("out")));
+    const n = vis.length; if (!n) return;
+    grid.style.gridTemplateColumns = "";
+    const W = grid.clientWidth, H = grid.clientHeight, cs = getComputedStyle(grid);
+    const gx = parseFloat(cs.columnGap) || 16, gy = parseFloat(cs.rowGap) || 16;
+    const ph = vis[0].querySelector(".ph"), asp = parseFloat(getComputedStyle(ph).aspectRatio.split("/").reduce((a, b) => a / b)) || .75;
+    const extra = vis[0].querySelector(".info").scrollHeight + 8;
+    let best = 0, cols = 1;
+    for (let c = 1; c <= n; c++){
+      const r = Math.ceil(n / c);
+      const w = Math.min((W - gx * (c - 1)) / c, ((H - gy * (r - 1)) / r - extra) * asp, document.body.classList.contains("res") ? 520 : 9999);
+      if (w > best){ best = w; cols = c; }
+    }
+    grid.style.gridTemplateColumns = `repeat(${cols}, ${Math.max(80, Math.floor(best))}px)`;
+  }
+  addEventListener("resize", () => encajar());
+  addEventListener("load", () => encajar());
 
   function toggle(i){
     const pos = draft.indexOf(i);
