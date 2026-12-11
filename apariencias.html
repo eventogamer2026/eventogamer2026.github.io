@@ -57,6 +57,7 @@ body{background:var(--bg);color:var(--ink);font:18px/1.45 Sora,system-ui,sans-se
 .vs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:3vw;width:min(1300px,100%);margin-top:5vh}
 .op{border-radius:20px;padding:4vh 2vw;text-align:center;font:400 clamp(30px,4.2vw,68px)/1.05 Anton,sans-serif;text-transform:uppercase;border:4px solid currentColor;background:#00000055}
 .op.a{color:var(--a)}.op.b{color:var(--b)}
+.lead.bajo{margin-top:6vh}
 .op .l{display:block;font:800 clamp(14px,1.3vw,18px) Sora,sans-serif;letter-spacing:.1em;margin-bottom:10px;color:var(--mute)}
 .o{font:400 clamp(30px,3vw,50px) Anton,sans-serif;color:var(--mute)}
 
@@ -170,10 +171,10 @@ function render(e){
   } else if (e.fase === "consigna"){
     st.innerHTML = `<div style="width:100%;display:grid;justify-items:center">
       <p class="lead">Sobre ${e.sobre + 1} · juega <b>${eq}</b></p>
-      <div class="vs${ultimaFase !== "consigna" ? " entra" : ""}"><div class="op a"><span class="l">Opción A</span>${esc(c.a)}</div>
+      <div class="vs${ultimaFase !== "consigna" ? " entra" : ""}"><div class="op a">${esc(c.a)}</div>
       <span class="o">o</span>
-      <div class="op b"><span class="l">Opción B</span>${esc(c.b)}</div></div>
-      <p class="lead">${jugadas(e)} imágenes, una por vez. ¿${esc(c.a)} o ${esc(c.b)}? ${PUNTOS_POR_ACIERTO} puntos por acierto.</p></div>`;
+      <div class="op b">${esc(c.b)}</div></div>
+      <p class="lead bajo">${jugadas(e)} imágenes, una por vez. ¿${esc(c.a)} o ${esc(c.b)}? ${PUNTOS_POR_ACIERTO} puntos por acierto.</p></div>`;
   } else if ((e.fase === "imagen" || e.fase === "revelado") && imagenActual(e)){
     const im = imagenActual(e), rev = e.fase === "revelado", ok = rev && e.ronda[e.img] === true, n = jugadas(e);
     const boton = k => {
