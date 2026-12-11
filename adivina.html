@@ -50,7 +50,7 @@ body{background:var(--bg);color:var(--ink);font:18px/1.45 Sora,system-ui,sans-se
 .carta::before{content:"";position:absolute;inset:1.2vh;border:2px solid #cdb98f;border-radius:1.4vh;pointer-events:none}
 @keyframes sale{from{transform:translateX(30vw) scale(.8);opacity:0}}
 .carta .s{font:800 min(1vw,1.9vh) Sora,sans-serif;letter-spacing:.3em;text-transform:uppercase;color:#7a1f1f;margin:0}
-.carta h2{font:400 min(6vw,11vh)/.9 Anton,Impact,sans-serif;text-transform:uppercase;margin:0}
+.carta h2{font:400 min(3.6vw,6.6vh)/.98 Anton,Impact,sans-serif;text-transform:uppercase;margin:0;text-wrap:balance}
 .carta .q{font:800 min(1.9vw,3.4vh)/1.2 Sora,sans-serif;margin:0}
 .carta .x{font:600 min(1.4vw,2.6vh)/1.3 Sora,sans-serif;margin:0;color:#4a443a}
 .carta h3 span{letter-spacing:.05em;text-transform:none;color:#6d6455;font-weight:600}
@@ -106,8 +106,8 @@ function pintar(){
     der = `<div class="pila">${SOBRES_CIFRA.map((_, i) => `<div class="item"><div class="sobre${e.usados[i] ? " usado" : ""}" role="img" aria-label="Sobre ${i + 1}"><span class="num">${i + 1}</span></div><div class="tag">Sobre ${i + 1}${e.usados[i] ? "<small>Ya se jugó</small>" : ""}</div></div>`).join("")}</div>`;
   } else {
     const s = SOBRES_CIFRA[e.abierto];
-    der = `<article class="carta"><p class="s">Sobre ${e.abierto + 1} · Categoría</p><h2>${esc(s.categoria)}</h2>
-      <p class="q">${esc(s.pregunta)}</p><p class="x">${esc(s.explicacion)}</p>
+    der = `<article class="carta"><p class="s">Sobre ${e.abierto + 1}</p>
+      <h2>${esc(s.pregunta)}</h2><p class="x">${esc(s.explicacion)}</p>
       ${s.puntos.length ? `<h3>Puntuación</h3><ul class="pts">${s.puntos.map(([t, n]) => `<li><span>${esc(t)}</span><b>${n} ${n === 1 ? "punto" : "puntos"}</b></li>`).join("")}</ul>` : ""}
       ${s.cifras.length ? `<h3>Cifras posibles${s.cifrasNota ? ` <span>(${esc(s.cifrasNota)})</span>` : ""}</h3><div class="cifras"${s.columnas ? ` style="grid-template-columns:repeat(${s.columnas},minmax(0,1fr))"` : ""}>${s.cifras.map(c => `<span>${esc(c)}</span>`).join("")}</div>` : ""}
     </article>`;

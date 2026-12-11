@@ -23,6 +23,7 @@ body{background:var(--bg);color:var(--ink);font:18px/1.45 Sora,system-ui,sans-se
 .team{display:flex;align-items:center;gap:12px;padding:8px 16px;border-radius:12px;background:var(--card);border:2px solid var(--line);font-weight:800}
 .team b{font:400 30px/1 Anton,sans-serif;color:var(--yel);font-variant-numeric:tabular-nums}
 .team.on{border-color:var(--yel);box-shadow:0 0 0 4px #f5c51833}
+.subt{align-self:center;font-weight:800;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--mute)}
 .team small{font-size:12px;color:var(--bg);background:var(--yel);padding:2px 8px;border-radius:99px}
 .stage{flex:1;display:grid;place-items:center;padding:3vh 3vw;position:relative}
 .big{font:400 clamp(40px,6vw,96px)/1.02 Anton,Impact,sans-serif;text-transform:uppercase;text-align:center;margin:0;text-wrap:balance}
@@ -131,6 +132,8 @@ import { getFirestore, doc, onSnapshot, setDoc } from "https://www.gstatic.com/f
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { firebaseConfig, ORGANIZA } from "./config.js";
 import { CONSIGNAS, PUNTOS_POR_ACIERTO } from "./apariencias.js?v=18";
+import { normalizarAdivina, totalEquipo } from "./adivina.js?v=6";
+import { normalizarEvento } from "./evento.js?v=1";
 import { normalizar, totales, consigna, imagenActual, imagenesRonda, aciertos, jugadas, accion, IMAGENES } from "./apariencias-logica.js?v=19";
 
 const $ = id => document.getElementById(id);
@@ -143,9 +146,12 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt
 const SIL = `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="34" r="18" fill="#888"/><path d="M14 96c2-22 18-34 36-34s34 12 36 34z" fill="#888"/></svg>`;
 const fotoHTML = (im, n) => `<img src="${esc(im.foto)}" alt="Imagen ${n}" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><div class="ph" hidden>${SIL}<span>Imagen ${n}</span></div>`;
 
+// Subtotal: incluye los puntos de Adiviná la cifra (primer juego)
+let previo = { adivina: null, evento: null };
 function marcador(e){
-  const t = totales(e);
-  $("score").innerHTML = e.equipos.map((n, i) => `<div class="team${i === e.turno ? " on" : ""}">${i === e.turno ? "<small>Juega</small>" : ""}<span>${esc(n)}</span><b>${t[i]}</b></div>`).join("");
+  const ap = totales(e), ev = normalizarEvento(previo.evento), ad = normalizarAdivina(previo.adivina);
+  const t = ap.map((x, i) => x + totalEquipo(ad, i === 0 ? ev.a : ev.b));
+  $("score").innerHTML = `<span class="subt">Subtotal</span>` + e.equipos.map((n, i) => `<div class="team${i === e.turno ? " on" : ""}">${i === e.turno ? "<small>Juega</small>" : ""}<span>${esc(n)}</span><b>${t[i]}</b></div>`).join("");
 }
 
 let ultimaFase = "";
@@ -210,6 +216,8 @@ if (!String(firebaseConfig.apiKey).includes("PEGAR")){
   ref = doc(db, "juegos", "apariencias");
   onSnapshot(ref, s => { $("err").hidden = true; actual = normalizar(s.exists() ? s.data() : null); render(actual); },
     () => { $("err").textContent = "Sin conexión con el juego."; $("err").hidden = false; });
+  onSnapshot(doc(db, "juegos", "adivina"), s => { previo.adivina = s.exists() ? s.data() : null; marcador(actual); }, () => {});
+  onSnapshot(doc(db, "control", "evento"), s => { previo.evento = s.exists() ? s.data() : null; marcador(actual); }, () => {});
   onAuthStateChanged(getAuth(app), u => { org = !!u && u.email === ORGANIZA; document.body.classList.toggle("org", org); render(actual); });
 }
 const mover = nuevo => { if (org && ref && nuevo !== actual) setDoc(ref, nuevo).catch(() => { $("err").textContent = "No se pudo actualizar."; $("err").hidden = false; }); };
