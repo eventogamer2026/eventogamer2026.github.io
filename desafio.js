@@ -8,7 +8,7 @@ export const TIEMPO = 20; // segundos por pregunta
 export const PREGUNTAS = [
   { texto: "En el arcade “Captain America and The Avengers” (Data East, 1991), ¿cuál de estos Vengadores NO se podía elegir como personaje?",
     opciones: ["Iron Man", "Hawkeye", "Visión", "Thor"], correcta: 3 },
-  { texto: "¿Qué prócer aparece en el billete de $20.000?",
+  { texto: "¿Qué prócer aparece en el billete de 20.000 pesos argentinos?",
     opciones: ["Sarmiento", "Juan Bautista Alberdi", "Belgrano", "Güemes"], correcta: 1 },
   { bonus: true, texto: "¿Cuál es la fecha exacta del gran casamiento gamer 2027?",
     respuesta: "19/03/2027", nota: "También se hubiese aceptado 05/09/27 como respuesta correcta" },

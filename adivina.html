@@ -44,6 +44,9 @@ body{background:var(--bg);color:var(--ink);font:18px/1.45 Sora,system-ui,sans-se
 .sobre .num{position:absolute;left:5%;top:5%;font:400 min(5vw,10vh)/1 Anton,sans-serif;color:#7a1f1f;z-index:1}
 .sobre.usado{filter:grayscale(1) brightness(.4)}
 .item .tag{font:400 min(2.6vw,4.6vh)/1 Anton,sans-serif;text-transform:uppercase;color:var(--ink)}
+.pila .item:nth-child(2){justify-self:end;grid-template-columns:minmax(0,1fr) auto}
+.pila .item:nth-child(2) .tag{order:-1;text-align:right}
+.pila .item{justify-self:start}
 .item .tag small{display:block;margin-top:1vh;font:800 min(1.1vw,2vh) Sora,sans-serif;letter-spacing:.14em;color:var(--mute)}
 
 /* Sobre abierto: la tarjeta con la categoría */
@@ -74,7 +77,7 @@ body{background:var(--bg);color:var(--ink);font:18px/1.45 Sora,system-ui,sans-se
 import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getFirestore, doc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { firebaseConfig } from "./config.js";
-import { SOBRES_CIFRA, COMO_SE_JUEGA, normalizarAdivina, totalEquipo } from "./adivina.js?v=6";
+import { SOBRES_CIFRA, COMO_SE_JUEGA, normalizarAdivina, totalEquipo } from "./adivina.js?v=7";
 import { EQUIPOS, normalizarEvento } from "./evento.js?v=1";
 
 const $ = id => document.getElementById(id);
@@ -98,10 +101,10 @@ function pintar(){
   const reglas = `<section class="reglas"><h2>¿Cómo se juega?</h2><ol>${COMO_SE_JUEGA.map(p => `<li>${esc(p)}</li>`).join("")}</ol></section>`;
   let der;
   if (e.abierto === null){
-    der = `<div class="pila">${SOBRES_CIFRA.map((_, i) => `<div class="item"><div class="sobre${e.usados[i] ? " usado" : ""}" role="img" aria-label="Sobre ${i + 1}"><span class="num">${i + 1}</span></div><div class="tag">Sobre ${i + 1}${e.usados[i] ? "<small>Ya se jugó</small>" : ""}</div></div>`).join("")}</div>`;
+    der = `<div class="pila">${SOBRES_CIFRA.map((_, i) => `<div class="item"><div class="sobre${e.usados[i] ? " usado" : ""}" role="img" aria-label="Sobre ${i + 1}"><span class="num">${i + 1}</span></div><div class="tag">${e.usados[i] ? "<small>Ya se jugó</small>" : ""}</div></div>`).join("")}</div>`;
   } else {
     const s = SOBRES_CIFRA[e.abierto];
-    der = `<article class="carta"><p class="s">Sobre ${e.abierto + 1}</p>
+    der = `<article class="carta">
       <h2>${esc(s.pregunta)}</h2><p class="x">${esc(s.explicacion)}</p>
       ${s.puntos.length ? `<h3>Puntuación</h3><ul class="pts">${s.puntos.map(([t, n]) => `<li><span>${esc(t)}</span><b>${n} ${n === 1 ? "punto" : "puntos"}</b></li>`).join("")}</ul>` : ""}
       ${s.cifras.length ? `<h3>Cifras posibles${s.cifrasNota ? ` <span>(${esc(s.cifrasNota)})</span>` : ""}</h3><div class="cifras"${s.columnas ? ` style="grid-template-columns:repeat(${s.columnas},minmax(0,1fr))"` : ""}>${s.cifras.map(c => `<span>${esc(c)}</span>`).join("")}</div>` : ""}

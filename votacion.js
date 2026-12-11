@@ -21,7 +21,9 @@ const ghost = i => `<svg viewBox="0 0 120 160" preserveAspectRatio="xMidYMid sli
   <text x="60" y="112" text-anchor="middle" font-family="Sora,sans-serif" font-weight="800" font-size="20" fill="${HUES[i % 7]}">${i+1}</text></svg>`;
 const LUPA = `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>`;
 
-export function iniciarVotacion(VOTACION, ITEMS){
+export function iniciarVotacion(VOTACION, ITEMS, OPC = {}){
+  // OPC.unico: una vez enviado el podio no se puede cambiar; OPC.simple: sin textos de ayuda en el envío
+  const UNICO = !!OPC.unico, SIMPLE = !!OPC.simple;
   const grid = $("grid"), msg = $("msg");
   let points = ITEMS.map(() => 0), voters = 0, saved = null, draft = [], myId = null, abierta = true, revelados = 0, busy = false, cur = 0;
   // Dentro de la tele (tv.html) la página se muestra siempre en modo pantalla
@@ -48,7 +50,7 @@ export function iniciarVotacion(VOTACION, ITEMS){
     if (isScreen()){ msg.className = "msg"; msg.textContent = abierta ? "" : "Votación cerrada. Estos son los resultados finales."; return; }
     if (!abierta){ msg.className = "msg"; msg.textContent = saved ? `La votación cerró. Tu podio: ${saved.map(nombre).join(", ")}.` : "La votación está cerrada."; return; }
     msg.className = saved ? "msg ok" : "msg";
-    msg.textContent = saved ? `Tu podio: 1° ${nombre(saved[0])}, 2° ${nombre(saved[1])}, 3° ${nombre(saved[2])}. Podés cambiarlo y volver a enviar.` : "Todavía no votaste.";
+    msg.textContent = saved ? `Tu podio: 1° ${nombre(saved[0])}, 2° ${nombre(saved[1])}, 3° ${nombre(saved[2])}.${UNICO ? "" : " Podés cambiarlo y volver a enviar."}` : "Todavía no votaste.";
   }
 
   function render(){
@@ -58,13 +60,14 @@ export function iniciarVotacion(VOTACION, ITEMS){
     document.body.classList.toggle("abierta", abierta);
     document.body.classList.toggle("res", screen && !abierta);
     const podio = [...points.keys()].filter(i => points[i] > 0).sort((a, b) => points[b] - points[a] || a - b).slice(0, 3);
-    $("mode").textContent = screen ? "Modo votar" : "Modo pantalla";
-    $("mode").href = screen ? "#votar" : "#pantalla";
+    if ($("mode")){ $("mode").textContent = screen ? "Modo votar" : "Modo pantalla"; $("mode").href = screen ? "#votar" : "#pantalla"; }
+    const yaVoto = UNICO && !!saved;
+    document.body.classList.toggle("votado", yaVoto);
     $("sub").textContent = screen ? $("sub").dataset.screen : $("sub").dataset.vote;
     $("estado").textContent = abierta ? "Votación abierta" : "Votación cerrada";
     $("estado").classList.toggle("cerrada", !abierta);
     $("total").textContent = voters === 1 ? "1 votante" : voters + " votantes";
-    const max = Math.max(...points), rk = ranks(), canVote = !screen && !!myId && abierta;
+    const max = Math.max(...points), rk = ranks(), canVote = !screen && !!myId && abierta && !yaVoto;
     grid.querySelectorAll(".c").forEach(el => {
       const i = +el.dataset.i, n = points[i], pos = draft.indexOf(i), sel = el.querySelector(".sel");
       el.querySelector(".pts").firstChild.textContent = n;
@@ -100,7 +103,7 @@ export function iniciarVotacion(VOTACION, ITEMS){
     $("go").textContent = saved ? "Cambiar mi podio" : "Enviar mi podio";
     $("sendTxt").textContent = !abierta ? "La votación está cerrada."
       : draft.length < 3 ? `Elegí tu ${LUGAR[draft.length]} puesto.`
-      : same ? "Este es el podio que enviaste." : "Listo. Revisalo y envialo.";
+      : SIMPLE ? "" : same ? "Este es el podio que enviaste." : "Listo. Revisalo y envialo.";
     if ($("lb").classList.contains("on")) showBig();
     status();
   }
@@ -138,6 +141,7 @@ export function iniciarVotacion(VOTACION, ITEMS){
   addEventListener("load", () => encajar());
 
   function toggle(i){
+    if (UNICO && saved) return;
     const pos = draft.indexOf(i);
     if (pos >= 0) draft.splice(pos, 1);
     else if (draft.length < 3) draft.push(i);
@@ -147,7 +151,7 @@ export function iniciarVotacion(VOTACION, ITEMS){
 
   // Vista en grande
   function showBig(){
-    const pos = draft.indexOf(cur), canVote = !isScreen() && !!myId && abierta;
+    const pos = draft.indexOf(cur), canVote = !isScreen() && !!myId && abierta && !(UNICO && saved);
     $("lbi").src = ITEMS[cur].foto; $("lbi").alt = nombre(cur);
     $("lbc").textContent = nombre(cur);
     $("lbpick").hidden = !canVote;
@@ -215,7 +219,7 @@ export function iniciarVotacion(VOTACION, ITEMS){
   });
 
   $("go").addEventListener("click", async () => {
-    if (!myId || busy || draft.length < 3 || !abierta) return;
+    if (!myId || busy || draft.length < 3 || !abierta || (UNICO && saved)) return;
     busy = true; render(); msg.className = "msg"; msg.textContent = "Guardando tu podio…";
     try { await setDoc(doc(votos, myId), { p: [...draft], hora: serverTimestamp() }); }
     catch (err){ msg.textContent = "No se pudo guardar el voto. Probá de nuevo."; }

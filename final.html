@@ -75,7 +75,8 @@ body{color:var(--ink);font:500 18px/1.35 "Work Sans",system-ui,sans-serif;overfl
 .bonus .q{max-width:min(1300px,90vw);font-size:min(3.4vw,6vh)}
 .bonus .papel{font-weight:800;font-size:min(2.2vw,3.8vh);color:var(--mute)}
 .fecha{font:400 min(11vw,19vh)/1 Anton,Impact,sans-serif;color:var(--oro);text-shadow:0 1vh 0 #0006;animation:sale .8s cubic-bezier(.2,1.6,.4,1)}
-.nota{font-size:min(1.9vw,3.3vh);color:var(--mute);animation:sale .7s cubic-bezier(.2,1.4,.4,1)}
+.nota{font-size:min(1.9vw,3.3vh);color:var(--mute);animation:sale .7s cubic-bezier(.2,1.4,.4,1);margin:0;min-height:1.3em}
+.nota.oculta{visibility:hidden;animation:none}
 @keyframes sale{from{transform:scale(.3);opacity:0}}
 
 /* Podio */
@@ -86,6 +87,7 @@ body{color:var(--ink);font:500 18px/1.35 "Work Sans",system-ui,sans-serif;overfl
 .col .n{font:800 min(2.2vw,3.8vh) "Work Sans",sans-serif}
 .col .p{font:400 min(2.6vw,4.6vh)/1 Anton,sans-serif;color:var(--oro);font-variant-numeric:tabular-nums}
 .col .b{width:100%;border-radius:1.6vh 1.6vh 0 0;display:grid;place-items:start center;padding-top:1.4vh;font:400 min(4vw,7vh)/1 Anton,sans-serif;animation:crece 1s cubic-bezier(.2,1.2,.4,1) both}
+.col .regalo{justify-self:center;width:min(10vw,17vh);margin:0}
 @keyframes crece{from{transform:scaleY(0);transform-origin:bottom}}
 @media(prefers-reduced-motion:reduce){.regalo,.bonus .tag,.fecha,.col .b{animation:none}.op{transition:none}}
 </style>
@@ -98,7 +100,7 @@ body{color:var(--ink);font:500 18px/1.35 "Work Sans",system-ui,sans-serif;overfl
 import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getFirestore, doc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { firebaseConfig } from "./config.js";
-import { PREGUNTAS, TIEMPO, TOTAL_NORMALES, numero, COLORES, FORMAS, ms, normalizarDesafio, tabla, reveladasHasta } from "./desafio.js?v=2";
+import { PREGUNTAS, TIEMPO, TOTAL_NORMALES, numero, COLORES, FORMAS, ms, normalizarDesafio, tabla, reveladasHasta } from "./desafio.js?v=3";
 import { EQUIPOS } from "./evento.js?v=1";
 
 const $ = id => document.getElementById(id);
@@ -140,8 +142,14 @@ function pintar(){
   // Solo se redibuja la escena si cambió algo visible (así el QR y las animaciones no se reinician)
   const respIdx = respuestasDe(e.idx);
   const k = JSON.stringify([e.fase, e.idx, e.nota, e.equipo, e.jugadores, Object.keys(jug).sort(), e.fase === "pregunta" ? respIdx.map(r => r.nombre).sort() : resp.length, ms(e.inicio)]);
-  if (k === clave) return; clave = k;
+  if (k === clave) return;
   const st = $("stage");
+  // Bonus revelado: mostrar la otra respuesta válida sin redibujar (la fecha queda fija, sin moverse ni reanimarse)
+  const nk = JSON.parse(clave || "[]");
+  if (p && p.bonus && e.fase === "revelado" && nk[0] === "revelado" && nk[1] === e.idx && st.querySelector(".bonus .fecha")){
+    st.querySelector(".nota").classList.toggle("oculta", !e.nota); clave = k; return;
+  }
+  clave = k;
   clearInterval(reloj);
 
   if (e.fase === "espera"){
@@ -160,16 +168,16 @@ function pintar(){
   if (e.fase === "podio"){
     const t = tabla(e, resp);
     const orden = t.length >= 3 ? [t[1], t[0], t[2], ...t.slice(3)] : t.length === 2 ? [t[1], t[0]] : t;
-    const alto = f => { const i = t.indexOf(f); return [46, 34, 26][i] ?? 18; };
+    const alto = f => { const i = t.indexOf(f); return [32, 24, 18][i] ?? 14; };
     st.innerHTML = `<div class="podio"><p class="gana">${t.length ? `¡Ganó ${esc(t[0].nombre)}!` : "Desafío final"}</p>
-      <div class="cols">${orden.map((f, k) => { const i = t.indexOf(f); return `<div class="col"><span class="n">${esc(f.nombre)}</span><span class="p">${num(f.total)}</span>
+      <div class="cols">${orden.map((f, k) => { const i = t.indexOf(f); return `<div class="col">${i === 0 ? REGALO : ""}<span class="n">${esc(f.nombre)}</span><span class="p">${num(f.total)}</span>
         <div class="b" style="height:${alto(f)}vh;background:${COLORES[i % 4]};animation-delay:${(t.length - i) * .35}s">${i + 1}°</div></div>`; }).join("")}</div></div>`;
     return;
   }
   if (p.bonus){
     st.innerHTML = e.fase === "pregunta"
       ? `<div class="bonus"><div class="tag">¡Pregunta bonus!</div><p class="q">${esc(p.texto)}</p><p class="papel">Respondé anotando en un papel</p></div>`
-      : `<div class="bonus"><p class="q">${esc(p.texto)}</p><div class="fecha">${esc(p.respuesta)}</div>${e.nota ? `<p class="nota">${esc(p.nota)}</p>` : ""}</div>`;
+      : `<div class="bonus"><p class="q">${esc(p.texto)}</p><div class="fecha">${esc(p.respuesta)}</div><p class="nota${e.nota ? "" : " oculta"}">${esc(p.nota || "")}</p></div>`;
     return;
   }
   const rev = e.fase === "revelado";

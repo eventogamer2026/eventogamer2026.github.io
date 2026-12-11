@@ -28,8 +28,7 @@ export const SOBRES_CIFRA = [
     pregunta: "¿Cuánta plata tengo?",
     explicacion: "Es un número entero entre 1.000 y 1.000.000, en pesos argentinos (redondeado a 1.000 entre 1.000 y 10.000, y a 10.000 entre 10.000 y 1.000.000).",
     puntos: escala(["1", "2", "3", "4", "5"], ["número", "números"]),
-    cifras: [...Array.from({ length: 10 }, (_, i) => (i + 1) * 1000), ...Array.from({ length: 99 }, (_, i) => (i + 2) * 10000)].map(n => (n / 1000).toLocaleString("es-AR")),
-    cifrasNota: "en miles de pesos",
+    cifras: [...Array.from({ length: 10 }, (_, i) => (i + 1) * 1000), ...Array.from({ length: 99 }, (_, i) => (i + 2) * 10000)].map(n => n >= 1e6 ? (n / 1e6) + "M" : (n / 1000) + "k"),
   },
 ];
 

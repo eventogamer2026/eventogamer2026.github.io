@@ -156,3 +156,4 @@ body.res .c.revela{animation:revela .7s cubic-bezier(.2,1.4,.4,1)}
 h1 .rs{display:none}
 body.res h1 .rs{display:inline}
 body.screen.res h1{white-space:nowrap;font-size:min(4.2vw,8vh)}
+body.votado .send{display:none}

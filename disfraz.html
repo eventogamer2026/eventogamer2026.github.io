@@ -6,14 +6,14 @@
 <title>Mejor disfraz de Halloween</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Creepster&family=Sora:wght@400;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="estilos.css?v=3">
+<link rel="stylesheet" href="estilos.css?v=4">
 </head>
 <body class="lado">
 <main class="band">
   <div class="top">
     <div>
       <h1>Mejor disfraz <br>de Halloween<span class="rs"> - ¡Resultados!</span></h1>
-      <p class="sub" id="sub" data-vote="Elegí tu podio: tocá los disfraces en orden." data-screen="">Elegí tu podio: tocá los disfraces en orden.</p>
+      <p class="sub" id="sub" data-vote="Elegí tu podio." data-screen="">Elegí tu podio.</p>
       <div class="how"><span>1° = 3 puntos</span><span>2° = 2 puntos</span><span>3° = 1 punto</span></div>
     </div>
     <div class="links" style="align-items:center">
@@ -30,10 +30,6 @@
         <span class="pts-s">1° = 3pts.&emsp;2° = 2pts.&emsp;3° = 1pto.</span>
       </div>
       <div class="msg" id="msg">Conectando con la votación…</div>
-      <div class="links">
-        <a class="btn" id="mode" href="#pantalla">Modo pantalla</a>
-        <a class="btn" href="./">Inicio</a>
-      </div>
     </aside>
   </div>
   <div class="send" id="send">
@@ -54,9 +50,9 @@
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script type="module">
-import { iniciarVotacion } from "./votacion.js?v=3";
+import { iniciarVotacion } from "./votacion.js?v=4";
 import { DISFRACES } from "./config.js";
-iniciarVotacion("disfraz", DISFRACES);
+iniciarVotacion("disfraz", DISFRACES, { unico: true, simple: true });
 </script>
 </body>
 </html>
