@@ -152,7 +152,7 @@ let previo = { adivina: null, evento: null };
 function marcador(e){
   const ap = totales(e), ev = normalizarEvento(previo.evento), ad = normalizarAdivina(previo.adivina);
   const t = ap.map((x, i) => x + totalEquipo(ad, i === 0 ? ev.a : ev.b));
-  $("score").innerHTML = `<span class="subt">Subtotal</span>` + e.equipos.map((n, i) => `<div class="team${i === e.turno ? " on" : ""}">${i === e.turno ? "<small>Juega</small>" : ""}<span>${esc(n)}</span><b>${t[i]}</b></div>`).join("");
+  $("score").innerHTML = e.equipos.map((n, i) => `<div class="team${i === e.turno ? " on" : ""}">${i === e.turno ? "<small>Juega</small>" : ""}<span>${esc(n)}</span><b>${t[i]}</b></div>`).join("");
 }
 
 let ultimaFase = "";

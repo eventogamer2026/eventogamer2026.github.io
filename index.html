@@ -63,11 +63,11 @@ body.tv .item .go{display:none}
 .eq h2 small{display:block;font:700 12px "Work Sans",sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--mute);margin-bottom:6px}
 .eq .elenco .amigo{color:var(--ink);border:1px solid var(--ink);background:#fffaf0}
 .arb{display:grid;justify-items:center;gap:8px;padding:0 clamp(8px,1.4vw,24px);border-left:1px solid var(--line);border-right:1px solid var(--line);align-self:stretch;align-content:center}
-.refico{width:clamp(44px,7vh,80px);height:auto;filter:drop-shadow(0 4px 6px #0004)}
-.ref .refico{width:clamp(60px,11vh,120px)}
+.refico{width:clamp(56px,9vh,96px);height:auto;color:#111;background:#fff;border-radius:50%;padding:clamp(6px,1vh,12px);box-shadow:0 4px 10px #0003;border:2px solid #111}
+.ref .refico{width:clamp(80px,14vh,150px)}
 .ref.llega .refico{animation:pita .5s ease-in-out 3}
 @keyframes pita{50%{transform:rotate(-12deg) scale(1.1)}}
-.sub{margin:0;font:700 clamp(14px,1.4vw,20px) "Work Sans",sans-serif;color:var(--ink);display:grid;justify-items:center}
+.sub{margin:0;font:700 clamp(14px,1.4vw,20px) "Work Sans",sans-serif;color:var(--ink);display:flex;align-items:baseline;gap:.4em}
 .sub b{font:400 clamp(30px,3.4vw,54px)/1 Anton,Impact,sans-serif;color:var(--ink)}
 .sub small{font-size:.7em;letter-spacing:.2em;text-transform:uppercase;color:var(--mute)}
 body.tv .sub b{font-size:6vh}
@@ -149,13 +149,18 @@ import { marcador } from "./marcador.js?v=3";
 
 const $ = id => document.getElementById(id);
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-const SILBATO = `<svg class="refico" viewBox="0 0 64 64" aria-hidden="true">
-  <path d="M20 8h24l14 10-7 12-5-3v29H18V27l-5 3-7-12z" fill="#fff" stroke="#111" stroke-width="2.5" stroke-linejoin="round"/>
-  <clipPath id="cam"><path d="M20 8h24l14 10-7 12-5-3v29H18V27l-5 3-7-12z"/></clipPath>
-  <g clip-path="url(#cam)" fill="#111"><rect x="13" y="0" width="6" height="64"/><rect x="25" y="0" width="6" height="64"/><rect x="37" y="0" width="6" height="64"/><rect x="49" y="0" width="6" height="64"/></g>
-  <path d="M26 8c1 5 3 7 6 7s5-2 6-7" fill="#111"/>
-  <path d="M20 8h24l14 10-7 12-5-3v29H18V27l-5 3-7-12z" fill="none" stroke="#111" stroke-width="2.5" stroke-linejoin="round"/>
-  <g transform="translate(36 30)"><path d="M0 6a8 8 0 1 0 16 0 8 8 0 0 0-16 0z" fill="#ffc76b" stroke="#111" stroke-width="2"/><rect x="12" y="1" width="14" height="7" rx="2" fill="#ffc76b" stroke="#111" stroke-width="2"/><circle cx="8" cy="6" r="2.5" fill="#111"/></g>
+const SILBATO = `<svg class="refico" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Árbitro">
+  <path d="M11 61v-6c0-8 5.5-12.5 13-14l8 6 8-6c7.5 1.5 13 6 13 14v6"/>
+  <path d="M18 49v12M24 45v16M30 48v13M36 48v13M42 45v16"/>
+  <path d="M27.5 33v6l4.5 4 4.5-4v-6"/>
+  <ellipse cx="32" cy="22" rx="9.5" ry="11"/>
+  <path d="M22.8 19c.6-7 4.4-10.5 9.2-10.5s8.6 3.5 9.2 10.5c-1.8-2.6-4.4-3.6-6.5-3.2-1 1.6-3.4 2.6-6.4 2.2-2.4-.3-4.4.1-5.5 1z" fill="currentColor"/>
+  <path d="M22.5 21c-2.2 0-2.6 4.6 0 4.8M41.5 21c2.2 0 2.6 4.6 0 4.8"/>
+  <path d="M28.3 21.5h.1M35.6 21.5h.1" stroke-width="3.2"/>
+  <path d="M50 54l-2.5-9c-1.5-5-4.5-9-9.5-11"/>
+  <path d="M27 28.5h6.5v3H27z" fill="#fff"/>
+  <rect x="33" y="25.5" width="8.5" height="9" rx="3.2" fill="#fff"/>
+  <path d="M33 28.5h5M33 31.5h5"/>
 </svg>`;
 const pill = (n, cl = "") => `<li class="amigo${cl}">${esc(n)}</li>`;
 let datos = { adivina: null, apariencias: null }, ev = normalizarEvento(null), antes = new Set(), sorteoVisto = null, timers = [];
@@ -168,7 +173,7 @@ function pintarInicio(){
   } else {
     // Subtotal parcial de puntos (aparece cuando alguno de los juegos ya sumó)
     const m = marcador(ev, datos.adivina, datos.apariencias), hay = m.some(x => x.total > 0);
-    const eq = (k, i) => `<div class="eq"><h2>${esc(EQUIPOS[i].nombre)}</h2>${hay ? `<p class="sub"><b>${m[i].total}</b> puntos<small>Subtotal</small></p>` : ""}<ul class="elenco">${ev[k].map(n => pill(n)).join("")}</ul></div>`;
+    const eq = (k, i) => `<div class="eq"><h2>${esc(EQUIPOS[i].nombre)}</h2>${hay ? `<p class="sub"><b>${m[i].total}</b> puntos</p>` : ""}<ul class="elenco">${ev[k].map(n => pill(n)).join("")}</ul></div>`;
     box.innerHTML = `<div class="equipos">${eq("a", 0)}<div class="arb">${ev.arbitro ? `${SILBATO}<small>Árbitro</small><ul class="elenco">${pill(ev.arbitro)}</ul>` : `<small>Sin árbitro</small>`}</div>${eq("b", 1)}</div>`;
   }
   antes = new Set(ev.presentes);

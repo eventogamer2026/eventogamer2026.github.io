@@ -19,10 +19,11 @@ body{background:var(--bg);color:var(--ink);font:18px/1.45 Sora,system-ui,sans-se
 .bar{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:3vh 4vw 2vh}
 .ttl{font:400 min(4.4vw,8vh)/1 Anton,Impact,sans-serif;text-transform:uppercase;margin:0;letter-spacing:.01em}
 .ttl em{font-style:normal;color:var(--yel)}
-.turno{display:flex;align-items:center;gap:14px;padding:1.2vh 1.6vw;border-radius:14px;border:3px solid var(--yel);background:#f5c51814;font-weight:800;font-size:min(1.6vw,2.8vh);white-space:nowrap}
-.turno b{font:400 min(3.2vw,5.6vh)/1 Anton,sans-serif;text-transform:uppercase;color:var(--yel)}
-.turno.gira b{color:var(--ink)}
-.turno.cae{animation:cae .6s cubic-bezier(.2,1.6,.4,1)}
+.score{display:flex;gap:12px;flex-wrap:wrap;justify-content:flex-end}
+.team{display:flex;align-items:center;gap:12px;padding:8px 16px;border-radius:12px;background:#222;border:2px solid var(--line);font-weight:800;font-size:min(1.4vw,2.4vh)}
+.team b{font:400 min(2.4vw,4.2vh)/1 Anton,sans-serif;color:var(--yel);font-variant-numeric:tabular-nums}
+.team.on{border-color:var(--yel);box-shadow:0 0 0 4px #f5c51833}
+.team small{font-size:.75em;color:var(--bg);background:var(--yel);padding:2px 8px;border-radius:99px}
 @keyframes cae{from{transform:scale(.8)}}
 .stage{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 
@@ -60,42 +61,30 @@ body{background:var(--bg);color:var(--ink);font:18px/1.45 Sora,system-ui,sans-se
 .pts li b{font:400 min(1.6vw,2.9vh)/1 Anton,sans-serif;color:#7a1f1f;white-space:nowrap}
 .cifras{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:.3vh .2vw;font:600 min(.75vw,1.45vh)/1.2 Sora,sans-serif;color:#6d6455;text-align:center;font-variant-numeric:tabular-nums;margin-top:.4vh}
 @media(max-width:800px){body{overflow:auto}.stage{grid-template-columns:1fr}.reglas{border-right:0}.sobre{height:auto;width:50vw}.bar{flex-wrap:wrap}.cifras{grid-template-columns:repeat(10,minmax(0,1fr))}}
-@media(prefers-reduced-motion:reduce){.carta,.turno.cae{animation:none}}
+@media(prefers-reduced-motion:reduce){.carta{animation:none}}
 </style>
 </head>
 <body>
 <header class="bar">
   <h1 class="ttl">Adiviná la <em>cifra</em></h1>
-  <div class="turno" id="turno" hidden><span>Juega</span><b id="eq"></b></div>
+  <div class="score" id="score"></div>
 </header>
 <main class="stage" id="stage"></main>
 <script type="module">
 import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getFirestore, doc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { firebaseConfig } from "./config.js";
-import { SOBRES_CIFRA, COMO_SE_JUEGA, normalizarAdivina } from "./adivina.js?v=6";
-import { EQUIPOS } from "./evento.js?v=1";
+import { SOBRES_CIFRA, COMO_SE_JUEGA, normalizarAdivina, totalEquipo } from "./adivina.js?v=6";
+import { EQUIPOS, normalizarEvento } from "./evento.js?v=1";
 
 const $ = id => document.getElementById(id);
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-let e = normalizarAdivina(null), sorteoVisto = null, giro = null;
+let e = normalizarAdivina(null), evento = null;
 
+// Ambos equipos siempre en pantalla, con sus puntos; se resalta el que juega
 function pintarTurno(){
-  const box = $("turno");
-  if (e.turno === null){ box.hidden = true; return; }
-  box.hidden = false;
-  if (sorteoVisto === null) sorteoVisto = e.sorteo; // al cargar la página no se repite el sorteo
-  if (e.sorteo !== sorteoVisto && !matchMedia("(prefers-reduced-motion: reduce)").matches){
-    sorteoVisto = e.sorteo; clearInterval(giro);
-    let k = 0, n = 0; box.classList.add("gira");
-    giro = setInterval(() => {
-      $("eq").textContent = EQUIPOS[k = 1 - k].nombre;
-      if (++n > 16){ clearInterval(giro); box.classList.remove("gira"); $("eq").textContent = EQUIPOS[e.turno].nombre; box.classList.remove("cae"); void box.offsetWidth; box.classList.add("cae"); }
-    }, 110 + n * 8);
-    return;
-  }
-  sorteoVisto = e.sorteo;
-  if (!box.classList.contains("gira")) $("eq").textContent = EQUIPOS[e.turno].nombre;
+  const ev = normalizarEvento(evento);
+  $("score").innerHTML = EQUIPOS.map((q, i) => `<div class="team${i === e.turno ? " on" : ""}">${i === e.turno ? "<small>Juega</small>" : ""}<span>${esc(q.nombre)}</span><b>${totalEquipo(e, i === 0 ? ev.a : ev.b)}</b></div>`).join("");
 }
 
 function pintar(){
@@ -117,7 +106,9 @@ function pintar(){
 pintar();
 if (!String(firebaseConfig.apiKey).includes("PEGAR")){
   const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
-  onSnapshot(doc(getFirestore(app), "juegos", "adivina"), s => { e = normalizarAdivina(s.exists() ? s.data() : null); pintar(); }, () => {});
+  const db = getFirestore(app);
+  onSnapshot(doc(db, "juegos", "adivina"), s => { e = normalizarAdivina(s.exists() ? s.data() : null); pintar(); }, () => {});
+  onSnapshot(doc(db, "control", "evento"), s => { evento = s.exists() ? s.data() : null; pintarTurno(); }, () => {});
 }
 </script>
 </body>
