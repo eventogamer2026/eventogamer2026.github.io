@@ -33,8 +33,10 @@ body{background:var(--bg);color:var(--ink);font:18px/1.45 Sora,system-ui,sans-se
 .sobre{position:relative;aspect-ratio:4/3;border-radius:14px;background:linear-gradient(160deg,#e9dcc0,#cdb98f);box-shadow:0 18px 40px #000a;display:grid;place-items:center;overflow:hidden}
 .sobre::before{content:"";position:absolute;inset:0 0 45% 0;background:linear-gradient(160deg,#f3e8d1,#d9c69e);clip-path:polygon(0 0,100% 0,50% 100%);filter:drop-shadow(0 4px 2px #0003)}
 .sobre .num{position:relative;font:400 clamp(60px,8vw,130px)/1 Anton,sans-serif;color:#7a1f1f;margin-top:18%}
-.sobre.usado{filter:grayscale(1) brightness(.45)}
-.sobre .tag{position:absolute;left:0;right:0;bottom:10px;text-align:center;font-weight:800;color:var(--ink);font-size:clamp(14px,1.4vw,20px)}
+.sobre.usado{background:linear-gradient(160deg,#55514a,#403c36)}
+.sobre.usado::before{background:linear-gradient(160deg,#625d55,#4b4740)}
+.sobre.usado .num{color:#2b2824}
+.sobre .tag{position:absolute;left:8%;right:8%;bottom:10px;text-align:center;font-weight:800;color:var(--ink);font-size:clamp(14px,1.4vw,20px);background:#111d;border-radius:99px;padding:4px 10px}
 .entra{animation:abre .7s ease}
 @keyframes abre{from{transform:scale(.8);opacity:0}}
 
@@ -116,8 +118,8 @@ import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebase
 import { getFirestore, doc, onSnapshot, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { firebaseConfig, ORGANIZA } from "./config.js";
-import { CONSIGNAS, PUNTOS_POR_ACIERTO } from "./apariencias.js?v=15";
-import { normalizar, totales, consigna, imagenActual, imagenesRonda, aciertos, jugadas, accion, IMAGENES } from "./apariencias-logica.js?v=15";
+import { CONSIGNAS, PUNTOS_POR_ACIERTO } from "./apariencias.js?v=18";
+import { normalizar, totales, consigna, imagenActual, imagenesRonda, aciertos, jugadas, accion, IMAGENES } from "./apariencias-logica.js?v=18";
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));

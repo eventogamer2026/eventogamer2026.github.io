@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Polémica en el Bar</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Work+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Serif+Display:ital@0;1&family=Work+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: parodia de programa de panel, elegante y con guiño
    IDEA: la carta de un bar notable: foto enmarcada colgada en la pared y el menú de la noche debajo
@@ -49,7 +49,59 @@ body.tv .n{font-size:5vh}
 body.tv .item b{font-size:3.1vh}
 body.tv .item .d{font-size:1.8vh}
 body.tv .item .go{display:none}
+
+[hidden]{display:none!important}
+/* Los amigos: en gris hasta que llegan; después, los equipos */
+.elenco{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 12px;margin:0;padding:0;list-style:none}
+.amigo{font:400 clamp(22px,2.1vw,32px)/1 "DM Serif Display",Georgia,serif;padding:.32em .8em .38em;border-radius:999px;border:1px dashed #bdb19a;color:#ada38f;background:transparent;transition:background .35s,color .35s,border-color .35s}
+.amigo.ok{color:#fffaf0;background:var(--gold);border:1px solid var(--gold);box-shadow:0 6px 16px #9a743144;animation:llega .5s cubic-bezier(.2,1.5,.4,1)}
+@keyframes llega{from{transform:scale(.7)}}
+.conteo{margin:8px 0 0;text-align:center;color:var(--mute);font-size:clamp(14px,1.1vw,17px)}
+.equipos{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:clamp(12px,2vw,32px);align-items:start;border-top:2px solid var(--ink);border-bottom:2px solid var(--ink);padding:clamp(12px,1.6vw,20px) 0}
+.eq{display:grid;gap:10px;justify-items:center;text-align:center}
+.eq h2{margin:0;font:400 clamp(28px,2.8vw,44px)/1 "DM Serif Display",serif;color:var(--gold)}
+.eq h2 small{display:block;font:700 12px "Work Sans",sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--mute);margin-bottom:6px}
+.eq .elenco .amigo{color:var(--ink);border:1px solid var(--ink);background:#fffaf0}
+.arb{display:grid;justify-items:center;gap:8px;padding:0 clamp(8px,1.4vw,24px);border-left:1px solid var(--line);border-right:1px solid var(--line);align-self:stretch;align-content:center}
+.arb small{font:700 12px "Work Sans",sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--mute)}
+.arb .amigo{color:#fffaf0;background:var(--ink);border:1px solid var(--ink)}
+body.tv .carta{display:none}
+body.tv .amigo{font-size:3.6vh}
+body.tv .conteo{font-size:1.9vh;margin-top:1vh}
+body.tv .eq h2{font-size:4.2vh}
+body.tv .eq h2 small,body.tv .arb small{font-size:1.5vh}
+body.tv .equipos{padding:1.4vh 0;gap:2vw}
+body.tv .equipos .amigo{font-size:3.2vh}
+
+/* Sorteo de equipos: pantalla aparte con aire de GTA VI (atardecer de Leonida) */
+#sorteo{position:fixed;inset:0;z-index:5;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:3vh;padding:5vh 4vw;color:#fff;
+  background:linear-gradient(170deg,#1d0b33 0%,#5b1857 38%,#c13b6a 64%,#ff8a4c 84%,#ffc76b 100%);font-family:"Work Sans",sans-serif;overflow:hidden}
+#sorteo::after{content:"";position:absolute;left:0;right:0;bottom:0;height:22vh;background:linear-gradient(transparent,#1d0b3399);pointer-events:none}
+#sorteo header{text-align:center;position:relative;z-index:1}
+#sorteo h1{font:400 clamp(44px,9vh,120px)/.95 Anton,Impact,sans-serif;margin:0;text-transform:uppercase;letter-spacing:.02em;text-shadow:0 6px 0 #0005}
+#sorteo header p{margin:1.4vh 0 0;font-weight:700;letter-spacing:.3em;text-transform:uppercase;font-size:clamp(12px,2vh,20px);color:#ffe1b8}
+.cancha{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr) minmax(0,1fr);gap:3vw;align-items:start;min-height:0}
+.lado{display:grid;gap:2vh;justify-items:center;align-content:start}
+.lado h2{margin:0;font:400 clamp(34px,7vh,92px)/1 Anton,Impact,sans-serif;text-transform:uppercase;letter-spacing:.02em}
+.lado h2 small{display:block;font:700 clamp(11px,1.6vh,16px) "Work Sans",sans-serif;letter-spacing:.3em;color:#ffe1b8;margin-bottom:.6vh}
+.lado.a h2{color:#ff9fd0}.lado.b h2{color:#7fe6ff}
+.lado ul,.pool{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:1.4vh;align-items:center}
+.ficha{font:400 clamp(26px,5vh,64px)/1 Anton,Impact,sans-serif;text-transform:uppercase;letter-spacing:.03em;padding:.18em .7em .22em;border-radius:14px;background:#ffffff1f;border:2px solid #ffffff66;backdrop-filter:blur(4px)}
+.lado.a .ficha{background:#ff4fa31f;border-color:#ff9fd0}.lado.b .ficha{background:#22c7f01f;border-color:#7fe6ff}
+.ficha.entra{animation:entra .55s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes entra{from{opacity:0;transform:scale(.4) translateY(30px)}}
+.centro{display:grid;gap:3vh;justify-items:center;align-content:start}
+.ref{display:grid;justify-items:center;gap:1vh;min-height:13vh}
+.ref small{font-weight:800;letter-spacing:.3em;text-transform:uppercase;font-size:clamp(11px,1.7vh,17px);color:#ffe1b8}
+.ref .ficha{background:#111;border-color:#ffc76b;color:#ffc76b}
+.pool{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:1.2vh}
+.pool .ficha{opacity:.9;font-size:clamp(20px,3.6vh,44px)}
+.pool.mezcla .ficha{animation:tiembla .22s infinite alternate}
+@keyframes tiembla{from{transform:translateY(-3px) rotate(-1deg)}to{transform:translateY(3px) rotate(1deg)}}
+.final{position:relative;z-index:1;text-align:center;font:400 clamp(28px,6vh,72px)/1 Anton,Impact,sans-serif;text-transform:uppercase;color:#ffc76b;text-shadow:0 4px 0 #0006;min-height:1em}
+@media(prefers-reduced-motion:reduce){.ficha.entra,.pool.mezcla .ficha,.amigo.ok{animation:none}}
 @media(max-width:900px){.carta{grid-template-columns:repeat(2,minmax(0,1fr))}.item{border-left:0;border-top:1px solid var(--line)}.item:nth-child(-n+2){border-top:0}.item:nth-child(even){border-left:1px solid var(--line)}.item:last-child{grid-column:1/-1;border-left:0}}
+@media(max-width:700px){.equipos{grid-template-columns:minmax(0,1fr)}.arb{border:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:10px 0;order:-1}}
 @media(max-width:520px){.carta{grid-template-columns:minmax(0,1fr)}.item,.item:nth-child(even){border-left:0}.item:nth-child(2){border-top:1px solid var(--line)}.foto{transform:none}.foto figcaption{flex-direction:column;gap:0}}
 @media(prefers-reduced-motion:reduce){.item{transition:none}}
 </style>
@@ -63,8 +115,9 @@ body.tv .item .go{display:none}
 
   <figure class="foto">
     <img src="portada.jpg" alt="Foto panorámica en blanco y negro del grupo alrededor de una mesa de bar antiguo, en parodia de Polémica en el Bar" width="1996" height="646">
-    <figcaption><span>El panel, en vivo y en directo</span><span>Buenos Aires, diciembre de 2026</span></figcaption>
   </figure>
+
+  <section id="elenco" aria-live="polite"></section>
 
   <nav class="carta" aria-label="Dinámicas de la noche">
     <a class="item" href="disfraz.html#pantalla"><span class="n">1</span><b>Mejor disfraz</b><span class="d">Ocho disfraces de Halloween. Cada uno vota su podio desde el celular.</span><span class="go">Presentar</span></a>
@@ -74,8 +127,75 @@ body.tv .item .go{display:none}
     <div class="item soon" aria-disabled="true"><span class="n">5</span><b>Juego final</b><span class="d">El cierre de la noche.</span><span class="go">Próximamente</span></div>
   </nav>
 </main>
+<section id="sorteo" hidden aria-live="polite"></section>
 <script>
 { if (window.self !== window.top || location.hash === "#tv") document.body.classList.add("tv"); }
+</script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, doc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { firebaseConfig } from "./config.js";
+import { AMIGOS, EQUIPOS, normalizarEvento } from "./evento.js?v=1";
+
+const $ = id => document.getElementById(id);
+const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const pill = (n, cl = "") => `<li class="amigo${cl}">${esc(n)}</li>`;
+let ev = normalizarEvento(null), antes = new Set(), sorteoVisto = null, timers = [];
+
+function pintarInicio(){
+  const box = $("elenco");
+  if (ev.fase === "llegada"){
+    box.innerHTML = `<ul class="elenco">${AMIGOS.map(a => pill(a, ev.presentes.includes(a) ? (antes.has(a) ? " ok sin" : " ok") : "")).join("")}</ul>`;
+    box.querySelectorAll(".sin").forEach(el => el.style.animation = "none");
+  } else {
+    const eq = (k, i) => `<div class="eq"><h2>${esc(EQUIPOS[i].nombre)}</h2><ul class="elenco">${ev[k].map(n => pill(n)).join("")}</ul></div>`;
+    box.innerHTML = `<div class="equipos">${eq("a", 0)}<div class="arb">${ev.arbitro ? `<small>Árbitro</small><ul class="elenco">${pill(ev.arbitro)}</ul>` : `<small>Sin árbitro</small>`}</div>${eq("b", 1)}</div>`;
+  }
+  antes = new Set(ev.presentes);
+}
+
+function sorteo(){
+  const box = $("sorteo");
+  if (ev.fase !== "sorteo"){ box.hidden = true; timers.forEach(clearTimeout); timers = []; sorteoVisto = null; return; }
+  box.hidden = false;
+  if (sorteoVisto === ev.sorteo) return;
+  sorteoVisto = ev.sorteo; timers.forEach(clearTimeout); timers = [];
+  const lado = (k, i) => `<div class="lado ${k}"><h2>${esc(EQUIPOS[i].nombre)}</h2><ul id="eq-${k}"></ul></div>`;
+  box.innerHTML = `<header><h1>Sorteo de equipos</h1></header>
+    <div class="cancha">${lado("a", 0)}<div class="centro"><div class="ref" id="ref"></div><ul class="pool mezcla" id="pool"></ul></div>${lado("b", 1)}</div>
+    <div class="final" id="final"></div>`;
+  const todos = [...(ev.arbitro ? [ev.arbitro] : []), ...ev.a, ...ev.b];
+  const pool = $("pool");
+  const pintarPool = lista => { pool.innerHTML = lista.map(n => `<li class="ficha" data-n="${esc(n)}">${esc(n)}</li>`).join(""); };
+  let quedan = [...todos];
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // 1. Mezcla
+  let t = 0;
+  if (!reduce) for (; t < 2400; t += 120) timers.push(setTimeout(() => pintarPool([...quedan].sort(() => Math.random() - .5)), t));
+  else pintarPool(quedan);
+  t = reduce ? 0 : 2600;
+  const sacar = n => { quedan = quedan.filter(x => x !== n); pintarPool(quedan); };
+  timers.push(setTimeout(() => pool.classList.remove("mezcla"), t));
+  // 2. El árbitro al centro
+  if (ev.arbitro){
+    timers.push(setTimeout(() => { sacar(ev.arbitro); $("ref").innerHTML = `<small>Árbitro</small><span class="ficha entra">${esc(ev.arbitro)}</span>`; }, t));
+    t += reduce ? 0 : 1200;
+  }
+  // 3. Uno por uno a cada lado, alternando
+  const orden = []; for (let i = 0; i < Math.max(ev.a.length, ev.b.length); i++){ if (ev.a[i]) orden.push(["a", ev.a[i]]); if (ev.b[i]) orden.push(["b", ev.b[i]]); }
+  orden.forEach(([k, n]) => {
+    timers.push(setTimeout(() => { sacar(n); $("eq-" + k).insertAdjacentHTML("beforeend", `<li class="ficha entra">${esc(n)}</li>`); }, t));
+    t += reduce ? 0 : 700;
+  });
+  timers.push(setTimeout(() => { $("final").textContent = "¡Equipos listos!"; }, t + (reduce ? 0 : 300)));
+}
+
+function pintar(){ pintarInicio(); sorteo(); }
+pintar();
+if (!String(firebaseConfig.apiKey).includes("PEGAR")){
+  const db = getFirestore(initializeApp(firebaseConfig));
+  onSnapshot(doc(db, "control", "evento"), s => { ev = normalizarEvento(s.exists() ? s.data() : null); pintar(); }, () => {});
+}
 </script>
 </body>
 </html>

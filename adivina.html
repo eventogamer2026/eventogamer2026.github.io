@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Adiviná la cifra</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Sora:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: el mismo estudio de TV de la noche, con suspenso
+   IDEA: el reglamento a la izquierda y dos sobres apilados a la derecha; el elegido se abre en pantalla
+   COLOUR and TYPE: carbón, blanco cálido y amarillo zócalo; sobres de papel con número rojo; Anton + Sora
+   LAYOUT: barra arriba con el título y el equipo que juega; mitad izquierda reglas, mitad derecha sobres o tarjeta */
+:root{--bg:#1a1a1a;--line:#3a3a3a;--ink:#f6f2ea;--mute:#a9a397;--yel:#f5c518;--paper:#f3ead6}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:18px/1.45 Sora,system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column}
+[hidden]{display:none!important}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:3vh 4vw 2vh}
+.ttl{font:400 min(4.4vw,8vh)/1 Anton,Impact,sans-serif;text-transform:uppercase;margin:0;letter-spacing:.01em}
+.ttl em{font-style:normal;color:var(--yel)}
+.turno{display:flex;align-items:center;gap:14px;padding:1.2vh 1.6vw;border-radius:14px;border:3px solid var(--yel);background:#f5c51814;font-weight:800;font-size:min(1.6vw,2.8vh);white-space:nowrap}
+.turno b{font:400 min(3.2vw,5.6vh)/1 Anton,sans-serif;text-transform:uppercase;color:var(--yel)}
+.turno.gira b{color:var(--ink)}
+.turno.cae{animation:cae .6s cubic-bezier(.2,1.6,.4,1)}
+@keyframes cae{from{transform:scale(.8)}}
+.stage{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+
+/* Izquierda: cómo se juega */
+.reglas{padding:2vh 3vw 5vh 4vw;display:grid;align-content:center;gap:3vh;border-right:2px solid var(--line)}
+.reglas h2{font:400 min(3.4vw,6vh)/1 Anton,Impact,sans-serif;text-transform:uppercase;margin:0;color:var(--yel)}
+.reglas ol{list-style:none;margin:0;padding:0;display:grid;gap:2.6vh;counter-reset:p}
+.reglas li{counter-increment:p;display:grid;grid-template-columns:auto minmax(0,1fr);gap:1.4vw;align-items:start;font:600 min(1.6vw,3vh)/1.35 Sora,sans-serif}
+.reglas li::before{content:counter(p);font:400 min(2.8vw,5vh)/1 Anton,sans-serif;color:var(--bg);background:var(--yel);width:min(3.6vw,6.4vh);aspect-ratio:1;border-radius:50%;display:grid;place-items:center}
+
+/* Derecha: dos sobres, uno abajo del otro */
+.der{min-height:0;display:grid;padding:2vh 3vw 4vh}
+.pila{display:grid;grid-template-rows:1fr 1fr;gap:3vh;min-height:0}
+.pila .item{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:2vw;min-height:0}
+.sobre{position:relative;height:min(36vh,26vw);aspect-ratio:1.45;border-radius:2vh;background:linear-gradient(160deg,#eadbbb,#cbb68b);box-shadow:0 3vh 6vh #000b;overflow:hidden}
+.sobre::before{content:"";position:absolute;inset:0 0 42% 0;background:linear-gradient(160deg,#f6ecd6,#dac79f);clip-path:polygon(0 0,100% 0,50% 100%);filter:drop-shadow(0 .6vh .3vh #0003)}
+.sobre::after{content:"";position:absolute;left:50%;top:56%;width:6vh;height:6vh;margin:-3vh 0 0 -3vh;border-radius:50%;background:radial-gradient(circle at 35% 35%,#c0392b,#7a1f1f);box-shadow:0 .4vh .8vh #0005}
+.sobre .num{position:absolute;left:5%;top:5%;font:400 min(5vw,10vh)/1 Anton,sans-serif;color:#7a1f1f;z-index:1}
+.sobre.usado{filter:grayscale(1) brightness(.4)}
+.item .tag{font:400 min(2.6vw,4.6vh)/1 Anton,sans-serif;text-transform:uppercase;color:var(--ink)}
+.item .tag small{display:block;margin-top:1vh;font:800 min(1.1vw,2vh) Sora,sans-serif;letter-spacing:.14em;color:var(--mute)}
+
+/* Sobre abierto: la tarjeta con la categoría */
+.carta{position:relative;align-self:center;background:var(--paper);color:#1d1a16;border-radius:2.4vh;padding:3vh 2.6vw 2.8vh;box-shadow:0 3vh 8vh #000c;animation:sale .8s cubic-bezier(.2,1.2,.3,1);display:grid;gap:1.3vh;max-height:100%;overflow:hidden}
+.carta::before{content:"";position:absolute;inset:1.2vh;border:2px solid #cdb98f;border-radius:1.4vh;pointer-events:none}
+@keyframes sale{from{transform:translateX(30vw) scale(.8);opacity:0}}
+.carta .s{font:800 min(1vw,1.9vh) Sora,sans-serif;letter-spacing:.3em;text-transform:uppercase;color:#7a1f1f;margin:0}
+.carta h2{font:400 min(6vw,11vh)/.9 Anton,Impact,sans-serif;text-transform:uppercase;margin:0}
+.carta .q{font:800 min(1.9vw,3.4vh)/1.2 Sora,sans-serif;margin:0}
+.carta .x{font:600 min(1.4vw,2.6vh)/1.3 Sora,sans-serif;margin:0;color:#4a443a}
+.carta h3 span{letter-spacing:.05em;text-transform:none;color:#6d6455;font-weight:600}
+.carta h3{font:800 min(1vw,1.9vh) Sora,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#7a1f1f;margin:.6vh 0 0}
+.pts{display:grid;gap:.5vh;margin:0;padding:0;list-style:none}
+.pts li{display:flex;justify-content:space-between;gap:1vw;font:600 min(1.2vw,2.2vh)/1.15 Sora,sans-serif;padding:.3vh 0;border-bottom:1px dashed #cdb98f}
+.pts li b{font:400 min(1.6vw,2.9vh)/1 Anton,sans-serif;color:#7a1f1f;white-space:nowrap}
+.cifras{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:.3vh .2vw;font:600 min(.75vw,1.45vh)/1.2 Sora,sans-serif;color:#6d6455;text-align:center;font-variant-numeric:tabular-nums;margin-top:.4vh}
+@media(max-width:800px){body{overflow:auto}.stage{grid-template-columns:1fr}.reglas{border-right:0}.sobre{height:auto;width:50vw}.bar{flex-wrap:wrap}.cifras{grid-template-columns:repeat(10,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.carta,.turno.cae{animation:none}}
+</style>
+</head>
+<body>
+<header class="bar">
+  <h1 class="ttl">Adiviná la <em>cifra</em></h1>
+  <div class="turno" id="turno" hidden><span>Juega</span><b id="eq"></b></div>
+</header>
+<main class="stage" id="stage"></main>
+<script type="module">
+import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, doc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { firebaseConfig } from "./config.js";
+import { SOBRES_CIFRA, COMO_SE_JUEGA, normalizarAdivina } from "./adivina.js?v=5";
+import { EQUIPOS } from "./evento.js?v=1";
+
+const $ = id => document.getElementById(id);
+const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+let e = normalizarAdivina(null), sorteoVisto = null, giro = null;
+
+function pintarTurno(){
+  const box = $("turno");
+  if (e.turno === null){ box.hidden = true; return; }
+  box.hidden = false;
+  if (sorteoVisto === null) sorteoVisto = e.sorteo; // al cargar la página no se repite el sorteo
+  if (e.sorteo !== sorteoVisto && !matchMedia("(prefers-reduced-motion: reduce)").matches){
+    sorteoVisto = e.sorteo; clearInterval(giro);
+    let k = 0, n = 0; box.classList.add("gira");
+    giro = setInterval(() => {
+      $("eq").textContent = EQUIPOS[k = 1 - k].nombre;
+      if (++n > 16){ clearInterval(giro); box.classList.remove("gira"); $("eq").textContent = EQUIPOS[e.turno].nombre; box.classList.remove("cae"); void box.offsetWidth; box.classList.add("cae"); }
+    }, 110 + n * 8);
+    return;
+  }
+  sorteoVisto = e.sorteo;
+  if (!box.classList.contains("gira")) $("eq").textContent = EQUIPOS[e.turno].nombre;
+}
+
+function pintar(){
+  pintarTurno();
+  const reglas = `<section class="reglas"><h2>¿Cómo se juega?</h2><ol>${COMO_SE_JUEGA.map(p => `<li>${esc(p)}</li>`).join("")}</ol></section>`;
+  let der;
+  if (e.abierto === null){
+    der = `<div class="pila">${SOBRES_CIFRA.map((_, i) => `<div class="item"><div class="sobre${e.usados[i] ? " usado" : ""}" role="img" aria-label="Sobre ${i + 1}"><span class="num">${i + 1}</span></div><div class="tag">Sobre ${i + 1}${e.usados[i] ? "<small>Ya se jugó</small>" : ""}</div></div>`).join("")}</div>`;
+  } else {
+    const s = SOBRES_CIFRA[e.abierto];
+    der = `<article class="carta"><p class="s">Sobre ${e.abierto + 1} · Categoría</p><h2>${esc(s.categoria)}</h2>
+      <p class="q">${esc(s.pregunta)}</p><p class="x">${esc(s.explicacion)}</p>
+      ${s.puntos.length ? `<h3>Puntuación</h3><ul class="pts">${s.puntos.map(([t, n]) => `<li><span>${esc(t)}</span><b>${n} ${n === 1 ? "punto" : "puntos"}</b></li>`).join("")}</ul>` : ""}
+      ${s.cifras.length ? `<h3>Cifras posibles${s.cifrasNota ? ` <span>(${esc(s.cifrasNota)})</span>` : ""}</h3><div class="cifras"${s.columnas ? ` style="grid-template-columns:repeat(${s.columnas},minmax(0,1fr))"` : ""}>${s.cifras.map(c => `<span>${esc(c)}</span>`).join("")}</div>` : ""}
+    </article>`;
+  }
+  $("stage").innerHTML = reglas + `<section class="der">${der}</section>`;
+}
+pintar();
+if (!String(firebaseConfig.apiKey).includes("PEGAR")){
+  const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
+  onSnapshot(doc(getFirestore(app), "juegos", "adivina"), s => { e = normalizarAdivina(s.exists() ? s.data() : null); pintar(); }, () => {});
+}
+</script>
+</body>
+</html>

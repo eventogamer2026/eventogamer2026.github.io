@@ -36,6 +36,43 @@ service cloud.firestore {
       allow write: if organiza();
     }
 
+    // ── Desafío final (tipo Kahoot) ──
+    function desafio() { return get(/databases/$(database)/documents/juegos/desafio).data; }
+
+    // Cada jugador del equipo ganador "reclama" su nombre desde su celu (usuario anónimo).
+    match /desafio_jug/{nombre} {
+      allow read: if true;
+      allow create: if request.auth != null
+        && nombre in desafio().jugadores
+        && request.resource.data.keys().hasOnly(['uid', 'hora'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.hora == request.time;
+      allow update: if request.auth != null
+        && resource.data.uid == request.auth.uid
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['uid', 'hora'])
+        && request.resource.data.hora == request.time;
+      allow delete: if organiza();
+    }
+
+    // Una respuesta por jugador y pregunta, sin cambios, solo mientras corre el tiempo.
+    match /desafio_resp/{id} {
+      allow read: if true;
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['nombre', 'idx', 'opcion', 'uid', 'hora'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.hora == request.time
+        && request.resource.data.opcion is int
+        && request.resource.data.opcion >= 0 && request.resource.data.opcion < 4
+        && request.resource.data.idx is int
+        && id == string(request.resource.data.idx) + '_' + request.resource.data.nombre
+        && get(/databases/$(database)/documents/desafio_jug/$(request.resource.data.nombre)).data.uid == request.auth.uid
+        && desafio().fase == 'pregunta'
+        && desafio().idx == request.resource.data.idx
+        && request.time < desafio().inicio + duration.value(23, 's');
+      allow delete: if organiza();
+    }
+
     match /votaciones/{vid} {
       allow read: if true;
       allow write: if organiza();

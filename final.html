@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Desafío final</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Work+Sans:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: show de preguntas en vivo, rápido y ruidoso
+   IDEA: el atardecer de Leonida se vuelve noche de concurso; las opciones son los cuatro bloques de colores de Kahoot
+   COLOUR and TYPE: violeta noche, dorado para lo importante, rojo/azul/amarillo/verde para las opciones; Anton + Work Sans
+   LAYOUT: barra arriba (título, número de pregunta, equipo); pregunta grande; grilla 2×2 de opciones; tira de jugadores abajo */
+:root{--bg1:#1d0b33;--bg2:#3a1260;--ink:#fff;--mute:#d9c8f0;--oro:#ffc76b;--line:#ffffff2a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{color:var(--ink);font:500 18px/1.35 "Work Sans",system-ui,sans-serif;overflow:hidden;display:grid;grid-template-rows:auto minmax(0,1fr);
+  background:radial-gradient(1200px 700px at 50% 110%,#c13b6a55,transparent 70%),linear-gradient(170deg,var(--bg1),var(--bg2))}
+[hidden]{display:none!important}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:2vw;padding:2.6vh 3.5vw 1vh}
+.ttl{margin:0;font:400 min(3.6vw,6.4vh)/1 Anton,Impact,sans-serif;text-transform:uppercase;letter-spacing:.02em}
+.ttl em{font-style:normal;color:var(--oro)}
+.nro{font:800 min(1.5vw,2.6vh) "Work Sans",sans-serif;letter-spacing:.25em;text-transform:uppercase;color:var(--mute)}
+.eq{padding:1vh 1.4vw;border-radius:99px;border:2px solid var(--oro);color:var(--oro);font:800 min(1.5vw,2.6vh) "Work Sans",sans-serif;white-space:nowrap}
+.stage{min-height:0;padding:1.5vh 3.5vw 3vh;display:grid}
+
+/* Entrada */
+.entrada{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4vw;align-items:start;align-content:center}
+.der{display:grid;align-content:start;gap:0}
+.regalo{justify-self:end;width:min(16vw,28vh);height:auto;margin-bottom:1vh;filter:drop-shadow(0 2vh 3vh #0007);animation:salta 2.6s ease-in-out infinite;transform-origin:50% 100%}
+@keyframes salta{0%,70%,100%{transform:none}76%{transform:translateY(-1.6vh) rotate(-3deg)}82%{transform:translateY(0) rotate(2deg)}88%{transform:translateY(-.8vh) rotate(-1deg)}}
+.premio{margin:2.4vh 0 0;font:800 min(2.5vw,4.4vh)/1.2 "Work Sans",sans-serif;color:var(--oro)}
+.qrbox{background:#fff;padding:2vh;border-radius:2.4vh;box-shadow:0 3vh 7vh #0008;display:grid;gap:1.2vh;justify-items:center}
+.qrbox #qr img,.qrbox #qr canvas{width:min(30vw,52vh)!important;height:auto!important;display:block}
+.qrbox span{color:#1d0b33;font-weight:800;font-size:min(1.3vw,2.2vh)}
+.big{margin:0;font:400 min(6vw,11vh)/.95 Anton,Impact,sans-serif;text-transform:uppercase}
+.lead{margin:2vh 0 0;font-size:min(1.9vw,3.3vh);color:var(--mute);max-width:32em}
+.lead b{color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:1.2vh 1vw;margin-top:3vh}
+.chip{padding:.9vh 1.4vw;border-radius:99px;border:2px dashed #ffffff55;color:#ffffff88;font:800 min(2vw,3.4vh) "Work Sans",sans-serif}
+.chip.on{border:2px solid #43d17a;background:#43d17a26;color:#fff}
+
+/* Pregunta */
+.preg{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:2.4vh;min-height:0}
+.ptop{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3vw;align-items:center}
+.q{margin:0;background:#fff;color:#1d0b33;border-radius:2vh;padding:2.6vh 2.4vw;font:800 min(2.7vw,4.8vh)/1.2 "Work Sans",sans-serif;text-wrap:balance;box-shadow:0 1.6vh 4vh #0006}
+.reloj{width:min(9vw,16vh);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font:400 min(4.4vw,8vh)/1 Anton,sans-serif;
+  background:conic-gradient(var(--oro) calc(var(--p,1)*360deg),#ffffff22 0);position:relative}
+.reloj::before{content:"";position:absolute;inset:10%;border-radius:50%;background:var(--bg1)}
+.reloj b{position:relative;font-weight:400;font-variant-numeric:tabular-nums}
+.reloj.fin b{color:#ff8080;font-size:.6em}
+.ops{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:1.8vh 1.4vw;min-height:0}
+.op{position:relative;border-radius:1.6vh;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:1.4vw;padding:1.6vh 2vw;
+  font:800 min(2.6vw,4.6vh)/1.15 "Work Sans",sans-serif;box-shadow:0 .8vh 0 #0005;transition:opacity .4s,transform .4s,filter .4s}
+.op svg{width:min(3.6vw,6.4vh);height:auto}
+.op .quien{display:flex;flex-wrap:wrap;gap:.6vh;justify-content:flex-end;font-size:.5em}
+.op .quien span{background:#0004;padding:.3vh .8vw;border-radius:99px}
+.op .ok{font-size:1.2em}
+.rev .op.mal{opacity:.3;filter:saturate(.4)}
+.rev .op.bien{transform:scale(1.02);box-shadow:0 0 0 .6vh #fff,0 1.2vh 3vh #0008}
+.pie{display:flex;align-items:center;justify-content:space-between;gap:2vw;font-weight:800;font-size:min(1.6vw,2.8vh);color:var(--mute)}
+.pie .chips{margin:0}
+.pie .chip{font-size:min(1.4vw,2.4vh);padding:.6vh 1vw}
+.rank{display:flex;flex-wrap:wrap;gap:1vh 1vw}
+.rank div{background:#0003;border:2px solid var(--line);border-radius:1.2vh;padding:.8vh 1.2vw;display:flex;gap:.8vw;align-items:baseline;color:#fff}
+.rank div:first-child{border-color:var(--oro)}
+.rank i{font-style:normal;color:var(--oro);font-size:.85em}
+.rank i.cero{color:#ffffff77}
+.rank b{font:400 1.3em/1 Anton,sans-serif;font-variant-numeric:tabular-nums}
+
+/* Bonus */
+.bonus{display:grid;place-items:center;text-align:center;align-content:center;gap:3vh}
+.bonus .tag{font:400 min(7vw,12vh)/1 Anton,Impact,sans-serif;color:var(--oro);text-transform:uppercase;text-shadow:0 .8vh 0 #0006;animation:late 1.4s ease-in-out infinite}
+@keyframes late{50%{transform:scale(1.05) rotate(-1deg)}}
+.bonus .q{max-width:min(1300px,90vw);font-size:min(3.4vw,6vh)}
+.bonus .papel{font-weight:800;font-size:min(2.2vw,3.8vh);color:var(--mute)}
+.fecha{font:400 min(11vw,19vh)/1 Anton,Impact,sans-serif;color:var(--oro);text-shadow:0 1vh 0 #0006;animation:sale .8s cubic-bezier(.2,1.6,.4,1)}
+.nota{font-size:min(1.9vw,3.3vh);color:var(--mute);animation:sale .7s cubic-bezier(.2,1.4,.4,1)}
+@keyframes sale{from{transform:scale(.3);opacity:0}}
+
+/* Podio */
+.podio{display:grid;grid-template-rows:auto minmax(0,1fr);gap:3vh;text-align:center}
+.podio .gana{font:400 min(6vw,10.5vh)/1 Anton,Impact,sans-serif;text-transform:uppercase;color:var(--oro);text-shadow:0 .8vh 0 #0006;margin:0}
+.cols{display:flex;align-items:flex-end;justify-content:center;gap:2vw;min-height:0}
+.col{display:grid;gap:1.4vh;justify-items:center;width:min(18vw,30vh)}
+.col .n{font:800 min(2.2vw,3.8vh) "Work Sans",sans-serif}
+.col .p{font:400 min(2.6vw,4.6vh)/1 Anton,sans-serif;color:var(--oro);font-variant-numeric:tabular-nums}
+.col .b{width:100%;border-radius:1.6vh 1.6vh 0 0;display:grid;place-items:start center;padding-top:1.4vh;font:400 min(4vw,7vh)/1 Anton,sans-serif;animation:crece 1s cubic-bezier(.2,1.2,.4,1) both}
+@keyframes crece{from{transform:scaleY(0);transform-origin:bottom}}
+@media(prefers-reduced-motion:reduce){.regalo,.bonus .tag,.fecha,.col .b{animation:none}.op{transition:none}}
+</style>
+</head>
+<body>
+<header class="bar"><h1 class="ttl">Desafío <em>final</em></h1><span class="nro" id="nro"></span><span class="eq" id="eq" hidden></span></header>
+<main class="stage" id="stage"></main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script type="module">
+import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, doc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { firebaseConfig } from "./config.js";
+import { PREGUNTAS, TIEMPO, TOTAL_NORMALES, numero, COLORES, FORMAS, ms, normalizarDesafio, tabla, reveladasHasta } from "./desafio.js?v=2";
+import { EQUIPOS } from "./evento.js?v=1";
+
+const $ = id => document.getElementById(id);
+const REGALO = `<svg class="regalo" viewBox="0 16 200 246" role="img" aria-label="Caja de regalo sorpresa">
+  <defs><clipPath id="cuerpo"><rect x="14" y="80" width="172" height="172" rx="6"/></clipPath><clipPath id="tapa"><rect x="6" y="52" width="188" height="32" rx="6"/></clipPath></defs>
+  <ellipse cx="100" cy="254" rx="88" ry="6" fill="#0006"/>
+  <rect x="14" y="80" width="172" height="172" rx="6" fill="#fbf8ff"/>
+  <g clip-path="url(#cuerpo)"><text x="19" y="99" font-family="'Comic Sans MS','Trebuchet MS',cursive" font-size="44" font-weight="400" fill="#2b2b2b" transform="rotate(24 19 99)">?</text><text x="55" y="98" font-family="'Courier New',monospace" font-size="30" font-weight="400" font-style="italic" fill="#999999" transform="rotate(-12 55 98)">?</text><text x="81" y="102" font-family="'Work Sans',sans-serif" font-size="36" font-weight="700" fill="#999999" transform="rotate(-30 81 102)">?</text><text x="112" y="99" font-family="Anton,Impact,sans-serif" font-size="44" font-weight="400" font-style="italic" fill="#2b2b2b" transform="rotate(32 112 99)">?</text><text x="142" y="101" font-family="Georgia,serif" font-size="22" font-weight="900" fill="#555555" transform="rotate(21 142 101)">?</text><text x="172" y="98" font-family="'Courier New',monospace" font-size="36" font-weight="700" fill="#999999" transform="rotate(-25 172 98)">?</text><text x="40" y="120" font-family="Georgia,serif" font-size="36" font-weight="900" fill="#777777" transform="rotate(-3 40 120)">?</text><text x="54" y="118" font-family="'Courier New',monospace" font-size="14" font-weight="700" font-style="italic" fill="#999999" transform="rotate(16 54 118)">?</text><text x="99" y="120" font-family="Anton,Impact,sans-serif" font-size="14" font-weight="700" font-style="italic" fill="#111111" transform="rotate(-8 99 120)">?</text><text x="130" y="116" font-family="'Courier New',monospace" font-size="14" font-weight="700" fill="#999999" transform="rotate(-10 130 116)">?</text><text x="149" y="112" font-family="'Times New Roman',serif" font-size="26" font-weight="400" font-style="italic" fill="#111111" transform="rotate(-20 149 112)">?</text><text x="175" y="120" font-family="Georgia,serif" font-size="18" font-weight="900" fill="#777777" transform="rotate(-11 175 120)">?</text><text x="19" y="135" font-family="Anton,Impact,sans-serif" font-size="26" font-weight="700" fill="#555555" transform="rotate(18 19 135)">?</text><text x="47" y="140" font-family="'Comic Sans MS','Trebuchet MS',cursive" font-size="18" font-weight="900" fill="#999999" transform="rotate(-12 47 140)">?</text><text x="74" y="141" font-family="'Comic Sans MS','Trebuchet MS',cursive" font-size="18" font-weight="700" font-style="italic" fill="#2b2b2b" transform="rotate(21 74 141)">?</text><text x="108" y="132" font-family="'Courier New',monospace" font-size="18" font-weight="700" font-style="italic" fill="#2b2b2b" transform="rotate(-4 108 132)">?</text><text x="139" y="141" font-family="Georgia,serif" font-size="26" font-weight="900" fill="#777777" transform="rotate(-18 139 141)">?</text><text x="167" y="133" font-family="Georgia,serif" font-size="30" font-weight="900" fill="#999999" transform="rotate(-4 167 133)">?</text><text x="27" y="160" font-family="Anton,Impact,sans-serif" font-size="26" font-weight="400" fill="#999999" transform="rotate(-25 27 160)">?</text><text x="62" y="153" font-family="'Comic Sans MS','Trebuchet MS',cursive" font-size="36" font-weight="700" font-style="italic" fill="#777777" transform="rotate(15 62 153)">?</text><text x="92" y="159" font-family="'Comic Sans MS','Trebuchet MS',cursive" font-size="14" font-weight="900" font-style="italic" fill="#777777" transform="rotate(-19 92 159)">?</text><text x="124" y="153" font-family="'Work Sans',sans-serif" font-size="18" font-weight="700" font-style="italic" fill="#2b2b2b" transform="rotate(-33 124 153)">?</text><text x="145" y="152" font-family="Georgia,serif" font-size="22" font-weight="400" fill="#2b2b2b" transform="rotate(32 145 152)">?</text><text x="176" y="155" font-family="Georgia,serif" font-size="22" font-weight="900" fill="#2b2b2b" transform="rotate(31 176 155)">?</text><text x="27" y="174" font-family="Anton,Impact,sans-serif" font-size="22" font-weight="900" fill="#999999" transform="rotate(4 27 174)">?</text><text x="50" y="176" font-family="Anton,Impact,sans-serif" font-size="22" font-weight="700" fill="#777777" transform="rotate(-18 50 176)">?</text><text x="78" y="169" font-family="'Courier New',monospace" font-size="36" font-weight="700" fill="#111111" transform="rotate(-19 78 169)">?</text><text x="113" y="178" font-family="Anton,Impact,sans-serif" font-size="44" font-weight="700" fill="#111111" transform="rotate(18 113 178)">?</text><text x="132" y="176" font-family="Anton,Impact,sans-serif" font-size="26" font-weight="400" fill="#2b2b2b" transform="rotate(-34 132 176)">?</text><text x="178" y="178" font-family="'Times New Roman',serif" font-size="36" font-weight="900" fill="#999999" transform="rotate(7 178 178)">?</text><text x="31" y="193" font-family="'Comic Sans MS','Trebuchet MS',cursive" font-size="30" font-weight="400" fill="#111111" transform="rotate(-25 31 193)">?</text><text x="64" y="193" font-family="'Comic Sans MS','Trebuchet MS',cursive" font-size="18" font-weight="900" fill="#555555" transform="rotate(-21 64 193)">?</text><text x="88" y="188" font-family="Georgia,serif" font-size="22" font-weight="900" fill="#111111" transform="rotate(-17 88 188)">?</text><text x="126" y="191" font-family="'Courier New',monospace" font-size="26" font-weight="700" fill="#555555" transform="rotate(28 126 191)">?</text><text x="147" y="192" font-family="'Work Sans',sans-serif" font-size="44" font-weight="400" fill="#777777" transform="rotate(-10 147 192)">?</text><text x="189" y="190" font-family="Anton,Impact,sans-serif" font-size="18" font-weight="900" fill="#999999" transform="rotate(28 189 190)">?</text><text x="27" y="210" font-family="'Courier New',monospace" font-size="18" font-weight="400" fill="#777777" transform="rotate(-21 27 210)">?</text><text x="48" y="212" font-family="'Comic Sans MS','Trebuchet MS',cursive" font-size="36" font-weight="700" fill="#777777" transform="rotate(5 48 212)">?</text><text x="73" y="207" font-family="'Courier New',monospace" font-size="44" font-weight="900" fill="#777777" transform="rotate(-30 73 207)">?</text><text x="107" y="215" font-family="Georgia,serif" font-size="14" font-weight="400" fill="#999999" transform="rotate(-18 107 215)">?</text><text x="136" y="208" font-family="'Times New Roman',serif" font-size="14" font-weight="900" fill="#777777" transform="rotate(-21 136 208)">?</text><text x="177" y="214" font-family="'Times New Roman',serif" font-size="18" font-weight="400" font-style="italic" fill="#2b2b2b" transform="rotate(25 177 214)">?</text><text x="33" y="226" font-family="'Comic Sans MS','Trebuchet MS',cursive" font-size="18" font-weight="900" fill="#555555" transform="rotate(-1 33 226)">?</text><text x="62" y="236" font-family="'Times New Roman',serif" font-size="18" font-weight="400" fill="#111111" transform="rotate(15 62 236)">?</text><text x="91" y="235" font-family="Georgia,serif" font-size="26" font-weight="900" fill="#111111" transform="rotate(-19 91 235)">?</text><text x="120" y="232" font-family="'Times New Roman',serif" font-size="30" font-weight="400" fill="#2b2b2b" transform="rotate(8 120 232)">?</text><text x="156" y="234" font-family="'Work Sans',sans-serif" font-size="36" font-weight="400" font-style="italic" fill="#777777" transform="rotate(-20 156 234)">?</text><text x="183" y="234" font-family="Anton,Impact,sans-serif" font-size="22" font-weight="700" fill="#2b2b2b" transform="rotate(-2 183 234)">?</text><text x="13" y="249" font-family="'Work Sans',sans-serif" font-size="30" font-weight="400" fill="#555555" transform="rotate(18 13 249)">?</text><text x="55" y="246" font-family="'Courier New',monospace" font-size="44" font-weight="900" font-style="italic" fill="#777777" transform="rotate(-31 55 246)">?</text><text x="80" y="255" font-family="'Times New Roman',serif" font-size="36" font-weight="700" fill="#555555" transform="rotate(31 80 255)">?</text><text x="111" y="252" font-family="'Comic Sans MS','Trebuchet MS',cursive" font-size="44" font-weight="700" fill="#777777" transform="rotate(-7 111 252)">?</text><text x="142" y="250" font-family="'Work Sans',sans-serif" font-size="44" font-weight="900" fill="#999999" transform="rotate(-3 142 250)">?</text><text x="167" y="246" font-family="'Work Sans',sans-serif" font-size="30" font-weight="400" font-style="italic" fill="#777777" transform="rotate(32 167 246)">?</text></g>
+  <rect x="14" y="80" width="172" height="14" fill="#3a126014"/>
+  <rect x="6" y="52" width="188" height="32" rx="6" fill="#ffffff"/>
+  <g clip-path="url(#tapa)"><text x="18" y="74" font-family="'Comic Sans MS','Trebuchet MS',cursive" font-size="14" font-weight="700" fill="#999999" transform="rotate(-6 18 74)">?</text><text x="41" y="74" font-family="Anton,Impact,sans-serif" font-size="24" font-weight="700" fill="#555555" transform="rotate(21 41 74)">?</text><text x="76" y="74" font-family="Anton,Impact,sans-serif" font-size="24" font-weight="700" fill="#999999" transform="rotate(14 76 74)">?</text><text x="96" y="74" font-family="'Comic Sans MS','Trebuchet MS',cursive" font-size="24" font-weight="700" fill="#999999" transform="rotate(28 96 74)">?</text><text x="130" y="74" font-family="'Work Sans',sans-serif" font-size="20" font-weight="700" fill="#777777" transform="rotate(0 130 74)">?</text><text x="153" y="74" font-family="'Courier New',monospace" font-size="24" font-weight="700" fill="#999999" transform="rotate(3 153 74)">?</text><text x="179" y="74" font-family="Georgia,serif" font-size="24" font-weight="700" fill="#2b2b2b" transform="rotate(-29 179 74)">?</text></g>
+  <rect x="88" y="52" width="24" height="200" fill="#ffc76b"/><rect x="92" y="52" width="4" height="200" fill="#fff6"/>
+  <path d="M100 52C78 18 44 22 52 42c5 12 30 12 48 10z" fill="#ffc76b" stroke="#c98a1e" stroke-width="3"/>
+  <path d="M100 52c22-34 56-30 48-10-5 12-30 12-48 10z" fill="#ffc76b" stroke="#c98a1e" stroke-width="3"/>
+  <path d="M96 54 80 86M104 54l16 32" stroke="#ffc76b" stroke-width="8" stroke-linecap="round"/>
+  <circle cx="100" cy="52" r="10" fill="#ffd98f" stroke="#c98a1e" stroke-width="3"/>
+</svg>`;
+const num = n => Number(n).toLocaleString("es-AR");
+const esc = t => String(t ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const URL_JUGAR = new URL("jugar.html", location.href).href.split("?")[0];
+let e = normalizarDesafio(null), jug = {}, resp = [], clave = "", reloj = null;
+
+function respuestasDe(idx){ return resp.filter(r => r.idx === idx && e.jugadores.includes(r.nombre)); }
+
+function pintarReloj(){
+  const el = document.querySelector(".reloj"); if (!el) return;
+  const t0 = ms(e.inicio); if (t0 == null){ el.querySelector("b").textContent = TIEMPO; return; }
+  const quedan = Math.max(0, TIEMPO - (Date.now() - t0) / 1000);
+  el.style.setProperty("--p", quedan / TIEMPO);
+  el.classList.toggle("fin", quedan <= 0);
+  el.querySelector("b").textContent = quedan <= 0 ? "¡Tiempo!" : Math.ceil(quedan);
+}
+
+function pintar(){
+  const p = PREGUNTAS[e.idx];
+  $("eq").hidden = e.equipo === null;
+  if (e.equipo !== null) $("eq").textContent = `Juega ${EQUIPOS[e.equipo].nombre}`;
+  $("nro").textContent = (e.fase === "pregunta" || e.fase === "revelado") ? (p.bonus ? "Pregunta bonus" : `Pregunta ${numero(e.idx)} de ${TOTAL_NORMALES}`) : "";
+  // Solo se redibuja la escena si cambió algo visible (así el QR y las animaciones no se reinician)
+  const respIdx = respuestasDe(e.idx);
+  const k = JSON.stringify([e.fase, e.idx, e.nota, e.equipo, e.jugadores, Object.keys(jug).sort(), e.fase === "pregunta" ? respIdx.map(r => r.nombre).sort() : resp.length, ms(e.inicio)]);
+  if (k === clave) return; clave = k;
+  const st = $("stage");
+  clearInterval(reloj);
+
+  if (e.fase === "espera"){
+    st.innerHTML = `<div class="bonus"><p class="big">Desafío final</p><p class="lead">En un ratito juega el equipo ganador.</p></div>`;
+    return;
+  }
+  if (e.fase === "entrada"){
+    st.innerHTML = `<div class="entrada"><div class="qrbox"><div id="qr"></div><span>Escaneá para jugar</span></div>
+      <div class="der">${REGALO}
+      <p class="lead">Escaneá el código, tocá tu nombre y mirá la tele. Son <b>${TOTAL_NORMALES} preguntas</b> de <b>${TIEMPO} segundos</b>: si acertás sumás puntos, y <b>cuanto más rápido, más puntos</b>.</p>
+      <p class="premio">¡El ganador se lleva el gran premio!</p>
+      <div class="chips">${e.jugadores.map(n => `<span class="chip${jug[n] ? " on" : ""}">${esc(n)}</span>`).join("")}</div></div></div>`;
+    try { new QRCode($("qr"), { text: URL_JUGAR, width: 600, height: 600, colorDark: "#1d0b33", colorLight: "#ffffff", correctLevel: QRCode.CorrectLevel.M }); } catch (err){}
+    return;
+  }
+  if (e.fase === "podio"){
+    const t = tabla(e, resp);
+    const orden = t.length >= 3 ? [t[1], t[0], t[2], ...t.slice(3)] : t.length === 2 ? [t[1], t[0]] : t;
+    const alto = f => { const i = t.indexOf(f); return [46, 34, 26][i] ?? 18; };
+    st.innerHTML = `<div class="podio"><p class="gana">${t.length ? `¡Ganó ${esc(t[0].nombre)}!` : "Desafío final"}</p>
+      <div class="cols">${orden.map((f, k) => { const i = t.indexOf(f); return `<div class="col"><span class="n">${esc(f.nombre)}</span><span class="p">${num(f.total)}</span>
+        <div class="b" style="height:${alto(f)}vh;background:${COLORES[i % 4]};animation-delay:${(t.length - i) * .35}s">${i + 1}°</div></div>`; }).join("")}</div></div>`;
+    return;
+  }
+  if (p.bonus){
+    st.innerHTML = e.fase === "pregunta"
+      ? `<div class="bonus"><div class="tag">¡Pregunta bonus!</div><p class="q">${esc(p.texto)}</p><p class="papel">Respondé anotando en un papel</p></div>`
+      : `<div class="bonus"><p class="q">${esc(p.texto)}</p><div class="fecha">${esc(p.respuesta)}</div>${e.nota ? `<p class="nota">${esc(p.nota)}</p>` : ""}</div>`;
+    return;
+  }
+  const rev = e.fase === "revelado";
+  const quien = i => respIdx.filter(r => r.opcion === i).map(r => `<span>${esc(r.nombre)}</span>`).join("");
+  const t = tabla(e, resp, reveladasHasta(e));
+  st.innerHTML = `<div class="preg${rev ? " rev" : ""}">
+    <div class="ptop"><p class="q">${esc(p.texto)}</p>${rev ? "" : `<div class="reloj"><b>${TIEMPO}</b></div>`}</div>
+    <div class="ops">${p.opciones.map((o, i) => `<div class="op ${rev ? (i === p.correcta ? "bien" : "mal") : ""}" style="background:${COLORES[i]}">${FORMAS[i]}<span>${esc(o)}</span>
+      ${rev ? `<span class="quien">${i === p.correcta ? `<b class="ok">✓</b>` : ""}${quien(i)}</span>` : "<span></span>"}</div>`).join("")}</div>
+    <div class="pie">${rev
+      ? `<div class="rank">${t.map(f => { const x = f.por[e.idx]; return `<div><span>${esc(f.nombre)}</span><i class="${x && x.pts ? "" : "cero"}">+${num(x ? x.pts : 0)}</i><b>${num(f.total)}</b></div>`; }).join("")}</div>`
+      : `<span>Respondieron ${respIdx.length} de ${e.jugadores.length}</span><div class="chips">${e.jugadores.map(n => `<span class="chip${respIdx.some(r => r.nombre === n) ? " on" : ""}">${esc(n)}</span>`).join("")}</div>`}</div></div>`;
+  if (!rev){ pintarReloj(); reloj = setInterval(pintarReloj, 200); }
+}
+
+pintar();
+if (!String(firebaseConfig.apiKey).includes("PEGAR")){
+  const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+  onSnapshot(doc(db, "juegos", "desafio"), s => { e = normalizarDesafio(s.exists() ? s.data() : null); pintar(); }, () => {});
+  onSnapshot(collection(db, "desafio_jug"), s => { jug = {}; s.forEach(d => { jug[d.id] = d.data(); }); pintar(); }, () => {});
+  onSnapshot(collection(db, "desafio_resp"), s => { resp = []; s.forEach(d => resp.push(d.data())); pintar(); }, () => {});
+}
+</script>
+</body>
+</html>

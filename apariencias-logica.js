@@ -1,9 +1,9 @@
 // Estado compartido de "Las apariencias engañan" (documento juegos/apariencias).
 // Se muestra una imagen por vez y el equipo dice a cuál de las dos categorías pertenece.
 // fase: "sobres" → "consigna" → "imagen" → (elegida) → "revelado" → … → "resumen" → "sobres"
-import { CONSIGNAS, PUNTOS_POR_ACIERTO, EQUIPOS_INICIALES } from "./apariencias.js?v=15";
+import { CONSIGNAS, PUNTOS_POR_ACIERTO, EQUIPOS_INICIALES } from "./apariencias.js?v=18";
 
-export const IMAGENES = 10;
+export const IMAGENES = 6; // imágenes por sobre (si el sobre tiene más, se sortean 6)
 const vacia = () => Array(IMAGENES).fill(null);
 
 export const estadoInicial = () => ({
@@ -52,7 +52,7 @@ export const consigna = e => e.sobre === null ? null : CONSIGNAS[e.sobre];
 
 const mezclar = arr => { const a = [...arr]; for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
-// Hasta 10 imágenes del sobre, en orden al azar
+// Hasta IMAGENES imágenes del sobre, en orden al azar
 export const sortear = sobre => mezclar(CONSIGNAS[sobre].imagenes.map((_, i) => i)).slice(0, IMAGENES);
 
 export const imagenesRonda = e => {

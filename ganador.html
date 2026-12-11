@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Resultado final</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Work+Sans:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: final de programa, celebración
+   IDEA: el atardecer de Leonida del sorteo de equipos vuelve para coronar al ganador
+   COLOUR and TYPE: degradé violeta-rosa-naranja; rosa Team Lucía, celeste Team Jason, dorado para el ganador; Anton + Work Sans
+   LAYOUT: título arriba; dos columnas con el puntaje por juego y el total; cartel del ganador abajo */
+:root{--lu:#ff9fd0;--ja:#7fe6ff;--oro:#ffc76b}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{color:#fff;font:500 18px/1.4 "Work Sans",system-ui,sans-serif;overflow:hidden;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:3vh;padding:5vh 5vw;
+  background:linear-gradient(170deg,#1d0b33 0%,#5b1857 38%,#c13b6a 64%,#ff8a4c 84%,#ffc76b 100%)}
+[hidden]{display:none!important}
+header{text-align:center}
+h1{font:400 min(8vw,13vh)/.95 Anton,Impact,sans-serif;margin:0;text-transform:uppercase;letter-spacing:.02em;text-shadow:0 6px 0 #0005}
+header p{margin:1.4vh 0 0;font-weight:700;letter-spacing:.3em;text-transform:uppercase;font-size:min(1.4vw,2.4vh);color:#ffe1b8}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4vw;align-items:start}
+.eq{background:#1d0b3366;border:3px solid currentColor;border-radius:3vh;padding:3vh 2.5vw;display:grid;gap:2vh;transition:transform .6s cubic-bezier(.2,1.4,.4,1),opacity .6s}
+.eq.a{color:var(--lu)}.eq.b{color:var(--ja)}
+.eq h2{margin:0;font:400 min(5vw,8.5vh)/1 Anton,Impact,sans-serif;text-transform:uppercase;text-align:center}
+.eq .quienes{margin:-.6vh 0 0;text-align:center;color:#ffffffcc;font-weight:700;font-size:min(1.4vw,2.4vh)}
+.eq table{width:100%;border-collapse:collapse;color:#fff;font-size:min(1.7vw,3vh)}
+.eq td{padding:1vh 0;border-bottom:1px solid #ffffff33}
+.eq td:last-child{text-align:end;font:400 min(2.6vw,4.4vh)/1 Anton,sans-serif;font-variant-numeric:tabular-nums}
+.tot{display:flex;justify-content:space-between;align-items:baseline;gap:1vw}
+.tot span{font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:#fff;font-size:min(1.4vw,2.4vh)}
+.tot b{font:400 min(9vw,16vh)/1 Anton,Impact,sans-serif;font-variant-numeric:tabular-nums;text-shadow:0 5px 0 #0005}
+.eq.gana{color:var(--oro);transform:scale(1.04);box-shadow:0 0 0 6px #ffc76b44,0 4vh 8vh #0006}
+.eq.pierde{opacity:.6;transform:scale(.96)}
+.cartel{text-align:center;font:400 min(6.5vw,11vh)/1 Anton,Impact,sans-serif;text-transform:uppercase;color:var(--oro);text-shadow:0 5px 0 #0006;min-height:1em;margin:0}
+.cartel.sale{animation:sale .8s cubic-bezier(.2,1.6,.4,1)}
+@keyframes sale{from{transform:scale(.3);opacity:0}}
+@media(max-width:800px){body{overflow:auto}.cols{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.eq,.cartel.sale{transition:none;animation:none}}
+</style>
+</head>
+<body>
+<header><h1>Resultado final</h1><p id="sub">Polémica en el Bar</p></header>
+<main class="cols" id="cols"></main>
+<p class="cartel" id="cartel"></p>
+<script type="module">
+import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, doc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { firebaseConfig } from "./config.js";
+import { marcador, ganador, JUEGOS_MARCADOR } from "./marcador.js?v=2";
+
+const $ = id => document.getElementById(id);
+const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const quieto = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const datos = { evento: null, adivina: null, apariencias: null };
+let revelado = false, yaAnimado = false, timer = null;
+
+function pintar(){
+  const m = marcador(datos.evento, datos.adivina, datos.apariencias), g = ganador(m);
+  $("cols").innerHTML = m.map((e, t) => `<section class="eq ${t ? "b" : "a"}${revelado && g !== null ? (g === t ? " gana" : " pierde") : ""}">
+    <h2>${esc(e.nombre)}</h2>${e.integrantes.length ? `<p class="quienes">${e.integrantes.map(esc).join(" · ")}</p>` : ""}
+    <table>${JUEGOS_MARCADOR.map((j, k) => `<tr><td>${esc(j)}</td><td data-n="${revelado ? e.juegos[k] : ""}">${revelado ? e.juegos[k] : "?"}</td></tr>`).join("")}</table>
+    <div class="tot"><span>Total</span><b data-n="${revelado ? e.total : ""}">${revelado ? e.total : "?"}</b></div></section>`).join("");
+  const c = $("cartel");
+  if (!revelado){ c.textContent = "¿Quién se lleva la noche?"; c.classList.remove("sale"); yaAnimado = false; return; }
+  const texto = g === null ? "¡Empate!" : `¡Ganó ${m[g].nombre}!`;
+  if (yaAnimado || quieto){ c.textContent = texto; return; }
+  // Primera vez que se revela: los números cuentan desde cero y después aparece el cartel
+  yaAnimado = true; c.textContent = "";
+  $("cols").querySelectorAll(".eq").forEach(x => x.classList.remove("gana", "pierde"));
+  const nums = [...$("cols").querySelectorAll("[data-n]")].map(x => [x, +x.dataset.n]);
+  nums.forEach(([x]) => x.textContent = "0");
+  const t0 = performance.now(), dur = 2600;
+  clearInterval(timer);
+  timer = setInterval(() => {
+    const p = Math.min(1, (performance.now() - t0) / dur), f = 1 - Math.pow(1 - p, 3);
+    nums.forEach(([x, n]) => x.textContent = Math.round(n * f));
+    if (p >= 1){
+      clearInterval(timer); timer = null;
+      $("cols").querySelectorAll(".eq").forEach((x, t) => { if (g !== null) x.classList.add(g === t ? "gana" : "pierde"); });
+      c.textContent = texto; c.classList.remove("sale"); void c.offsetWidth; c.classList.add("sale");
+    }
+  }, 40);
+}
+pintar();
+if (!String(firebaseConfig.apiKey).includes("PEGAR")){
+  const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+  const escuchar = (ruta, k) => onSnapshot(doc(db, ...ruta), s => { datos[k] = s.exists() ? s.data() : null; if (!timer) pintar(); }, () => {});
+  escuchar(["control", "evento"], "evento");
+  escuchar(["juegos", "adivina"], "adivina");
+  escuchar(["juegos", "apariencias"], "apariencias");
+  onSnapshot(doc(db, "juegos", "final"), s => { const r = !!(s.exists() && s.data().revelado); if (r !== revelado){ revelado = r; pintar(); } }, () => {});
+}
+</script>
+</body>
+</html>

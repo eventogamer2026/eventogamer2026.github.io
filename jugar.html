@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Desafío final · Jugar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Work+Sans:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* El control del celu: solo lo necesario para jugar mirando la tele */
+:root{--bg1:#1d0b33;--bg2:#3a1260;--ink:#fff;--mute:#d9c8f0;--oro:#ffc76b}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;min-height:100%}
+body{color:var(--ink);font:500 17px/1.4 "Work Sans",system-ui,sans-serif;background:linear-gradient(170deg,var(--bg1),var(--bg2)) fixed;min-height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr)}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px}
+header h1{margin:0;font:400 22px/1 Anton,Impact,sans-serif;text-transform:uppercase;letter-spacing:.02em}
+header h1 em{font-style:normal;color:var(--oro)}
+header span{font-weight:800;font-size:14px;color:var(--mute)}
+main{padding:8px 16px calc(20px + env(safe-area-inset-bottom));display:grid;align-content:center;gap:16px;text-align:center}
+.big{margin:0;font:400 38px/1.05 Anton,Impact,sans-serif;text-transform:uppercase}
+.msg{margin:0;color:var(--mute);font-size:17px}
+.nombres{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.nombres button{min-height:64px;border-radius:14px;border:2px solid #ffffff55;background:#ffffff14;color:#fff;font:800 19px "Work Sans",sans-serif;cursor:pointer}
+.nombres button:disabled{opacity:.35;cursor:default}
+.ops{display:grid;grid-template-columns:1fr 1fr;gap:10px;min-height:min(62dvh,520px)}
+.ops button{border:0;border-radius:14px;color:#fff;display:grid;place-items:center;align-content:center;gap:8px;padding:12px;font:800 18px/1.2 "Work Sans",sans-serif;cursor:pointer;box-shadow:0 5px 0 #0005}
+.ops button:active{transform:translateY(3px);box-shadow:0 2px 0 #0005}
+.ops svg{width:44px;height:44px}
+.ops button:disabled{opacity:.45}
+.forma{display:inline-grid;place-items:center;width:110px;height:110px;border-radius:18px;margin:0 auto;box-shadow:0 6px 0 #0005}
+.forma svg{width:58px;height:58px}
+.res{font:400 64px/1 Anton,Impact,sans-serif}
+.res.bien{color:#5fe08e}.res.mal{color:#ff8080}
+.pts{font:400 30px/1 Anton,sans-serif;color:var(--oro)}
+.tiempo{font-weight:800;color:var(--oro)}
+.btnx{justify-self:center;background:none;border:0;color:var(--mute);text-decoration:underline;font:600 14px "Work Sans",sans-serif;padding:10px;cursor:pointer}
+button:focus-visible{outline:3px solid var(--oro);outline-offset:3px}
+</style>
+</head>
+<body>
+<header><h1>Desafío <em>final</em></h1><span id="yo"></span></header>
+<main id="app"><p class="msg">Conectando…</p></main>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, doc, collection, setDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { firebaseConfig } from "./config.js";
+import { PREGUNTAS, TIEMPO, TOTAL_NORMALES, numero, COLORES, FORMAS, ms, normalizarDesafio, tabla, puntosDe, reveladasHasta } from "./desafio.js?v=2";
+
+const $ = id => document.getElementById(id);
+const num = n => Number(n).toLocaleString("es-AR");
+const esc = t => String(t ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const leer = () => { try { return localStorage.getItem("desafio-nombre"); } catch (err){ return null; } };
+const guardar = n => { try { n ? localStorage.setItem("desafio-nombre", n) : localStorage.removeItem("desafio-nombre"); } catch (err){} };
+
+const app = initializeApp(firebaseConfig), db = getFirestore(app), auth = getAuth(app);
+let reentrando = false, uid = null, e = normalizarDesafio(null), jug = {}, resp = [], yo = null, enviando = false, aviso = "", timer = null, clave = "";
+
+const mio = idx => resp.find(r => r.idx === idx && r.nombre === yo);
+const quedan = () => { const t0 = ms(e.inicio); return t0 == null ? TIEMPO : TIEMPO - (Date.now() - t0) / 1000; };
+
+async function elegirNombre(n){
+  aviso = "";
+  try { await setDoc(doc(db, "desafio_jug", n), { uid, hora: serverTimestamp() }); yo = n; guardar(n); }
+  catch (err){ aviso = `No se pudo entrar como ${n}. Si ese no sos vos, elegí otro nombre.`; yo = null; guardar(null); }
+  pintar(true);
+}
+async function responder(i){
+  if (enviando || mio(e.idx) || quedan() <= 0) return;
+  enviando = true; pintar(true);
+  try { await setDoc(doc(db, "desafio_resp", `${e.idx}_${yo}`), { nombre: yo, idx: e.idx, opcion: i, uid, hora: serverTimestamp() }); aviso = ""; }
+  catch (err){ aviso = "No llegó tu respuesta (¿se terminó el tiempo?)."; }
+  enviando = false; pintar(true);
+}
+
+function pintar(forzar){
+  $("yo").textContent = yo || "";
+  const p = PREGUNTAS[e.idx], r = mio(e.idx);
+  const k = JSON.stringify([e.fase, e.idx, yo, e.jugadores, Object.entries(jug).map(([n, d]) => n + (d.uid === uid)), r && r.opcion, resp.length, enviando, aviso, quedan() <= 0]);
+  if (!forzar && k === clave) return; clave = k;
+  const a = $("app");
+  // ¿Ya eligió nombre y sigue siendo suyo?
+  if (yo && (!e.jugadores.includes(yo) || (jug[yo] && jug[yo].uid !== uid))) { yo = null; guardar(null); }
+  if (yo && !jug[yo] && e.fase !== "espera" && !reentrando) { reentrando = true; elegirNombre(yo).finally(() => { reentrando = false; }); return; }
+
+  if (e.fase === "espera" || !e.jugadores.length){ a.innerHTML = `<p class="big">Todavía no</p><p class="msg">El desafío final empieza cuando se conozca el equipo ganador. Dejá esta página abierta.</p>`; return; }
+  if (!yo){
+    a.innerHTML = `<p class="big">¿Quién sos?</p><p class="msg">Tocá tu nombre.</p>
+      <div class="nombres">${e.jugadores.map(n => `<button data-n="${esc(n)}"${jug[n] && jug[n].uid !== uid ? " disabled" : ""}>${esc(n)}${jug[n] && jug[n].uid !== uid ? "<br><small>ya entró</small>" : ""}</button>`).join("")}</div>
+      ${aviso ? `<p class="msg">${esc(aviso)}</p>` : ""}`;
+    return;
+  }
+  const total = (tabla(e, resp, reveladasHasta(e)).find(f => f.nombre === yo) || { total: 0 }).total;
+  if (e.fase === "entrada"){ a.innerHTML = `<p class="big">¡Listo, ${esc(yo)}!</p><p class="msg">Mirá la tele. Cuando aparezca la pregunta, vas a responder acá.</p><button class="btnx" data-x="cambiar">No soy ${esc(yo)}</button>`; return; }
+  if (e.fase === "podio"){
+    const t = tabla(e, resp), pos = t.findIndex(f => f.nombre === yo) + 1;
+    a.innerHTML = `<p class="big">${pos === 1 ? "¡Ganaste!" : `Terminaste ${pos}°`}</p><p class="pts">${num(total)} puntos</p><p class="msg">Mirá el podio en la tele.</p>`; return;
+  }
+  if (p.bonus){ a.innerHTML = `<p class="big">¡Pregunta bonus!</p><p class="msg">Mirá la tele y respondé anotando en un papel.</p>`; return; }
+  if (e.fase === "revelado"){
+    const pts = r ? puntosDe(e, r) : 0, ok = r && r.opcion === p.correcta;
+    a.innerHTML = `<p class="res ${ok ? "bien" : "mal"}">${ok ? "¡Correcto!" : r ? "¡No!" : "Sin respuesta"}</p>
+      ${ok ? `<p class="pts">+${num(pts)}</p>` : ""}<p class="msg">Llevás <b>${num(total)}</b> puntos.</p>`; return;
+  }
+  // Pregunta abierta
+  if (r){ a.innerHTML = `<div class="forma" style="background:${COLORES[r.opcion]}">${FORMAS[r.opcion]}</div><p class="big">¡Respondiste!</p><p class="msg">Esperá a que se revele la respuesta.</p>`; return; }
+  if (quedan() <= 0){ a.innerHTML = `<p class="big">¡Tiempo!</p><p class="msg">Esta vez no llegaste a responder.</p>${aviso ? `<p class="msg">${esc(aviso)}</p>` : ""}`; return; }
+  a.innerHTML = `<p class="msg">Pregunta ${numero(e.idx)} de ${TOTAL_NORMALES} · <span class="tiempo" id="seg">${Math.ceil(quedan())}</span> s</p>
+    <div class="ops">${p.opciones.map((o, i) => `<button data-o="${i}" style="background:${COLORES[i]}"${enviando ? " disabled" : ""}>${FORMAS[i]}<span>${esc(o)}</span></button>`).join("")}</div>
+    ${aviso ? `<p class="msg">${esc(aviso)}</p>` : ""}`;
+}
+
+$("app").addEventListener("click", ev => {
+  const n = ev.target.closest("[data-n]"); if (n && !n.disabled) return elegirNombre(n.dataset.n);
+  const o = ev.target.closest("[data-o]"); if (o && !o.disabled) return responder(+o.dataset.o);
+  if (ev.target.closest("[data-x=cambiar]")){ yo = null; guardar(null); pintar(true); }
+});
+// Reloj del celu: actualiza los segundos y bloquea al terminar el tiempo
+timer = setInterval(() => { const s = $("seg"); if (s) s.textContent = Math.max(0, Math.ceil(quedan())); if (e.fase === "pregunta") pintar(); }, 250);
+
+onAuthStateChanged(auth, u => {
+  if (!u){ signInAnonymously(auth).catch(() => { $("app").innerHTML = `<p class="msg">No se pudo conectar. Recargá la página.</p>`; }); return; }
+  uid = u.uid; yo = leer();
+  onSnapshot(doc(db, "juegos", "desafio"), s => { e = normalizarDesafio(s.exists() ? s.data() : null); pintar(); }, () => {});
+  onSnapshot(collection(db, "desafio_jug"), s => { jug = {}; s.forEach(d => { jug[d.id] = d.data(); }); pintar(); }, () => {});
+  onSnapshot(collection(db, "desafio_resp"), s => { resp = []; s.forEach(d => resp.push(d.data())); pintar(); }, () => {});
+});
+</script>
+</body>
+</html>

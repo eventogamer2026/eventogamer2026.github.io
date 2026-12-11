@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Desempate</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Sora:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: momento de máxima tensión del programa
+   IDEA: un solo sobre en el centro de la mesa; al abrirse, la tarjeta con la pregunta
+   COLOUR and TYPE: carbón, blanco cálido, amarillo zócalo; sobre de papel con lacre rojo; Anton + Sora
+   LAYOUT: título arriba al centro; sobre o tarjeta centrados */
+:root{--bg:#1a1a1a;--ink:#f6f2ea;--mute:#a9a397;--yel:#f5c518;--paper:#f3ead6}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:radial-gradient(1100px 700px at 50% 55%,#2a2a2a,var(--bg) 70%);color:var(--ink);font:18px/1.45 Sora,system-ui,sans-serif;overflow:hidden;display:grid;grid-template-rows:auto minmax(0,1fr);padding:4vh 5vw 6vh}
+h1{margin:0;text-align:center;font:400 min(9vw,15vh)/1 Anton,Impact,sans-serif;text-transform:uppercase;letter-spacing:.02em}
+h1 em{font-style:normal;color:var(--yel)}
+.sub{margin:1.2vh 0 0;text-align:center;font-weight:800;letter-spacing:.3em;text-transform:uppercase;color:var(--mute);font-size:min(1.4vw,2.4vh)}
+.stage{display:grid;place-items:center;min-height:0}
+.sobre{position:relative;height:min(46vh,30vw);aspect-ratio:1.45;border-radius:2.4vh;background:linear-gradient(160deg,#eadbbb,#cbb68b);box-shadow:0 4vh 8vh #000c;overflow:hidden;animation:late 2.4s ease-in-out infinite}
+.sobre::before{content:"";position:absolute;inset:0 0 42% 0;background:linear-gradient(160deg,#f6ecd6,#dac79f);clip-path:polygon(0 0,100% 0,50% 100%);filter:drop-shadow(0 .6vh .3vh #0003)}
+.sobre::after{content:"";position:absolute;left:50%;top:56%;width:8vh;height:8vh;margin:-4vh 0 0 -4vh;border-radius:50%;background:radial-gradient(circle at 35% 35%,#c0392b,#7a1f1f);box-shadow:0 .4vh .8vh #0005}
+@keyframes late{50%{transform:translateY(-1vh) rotate(-.6deg)}}
+.carta{position:relative;width:min(1300px,100%);background:var(--paper);color:#1d1a16;border-radius:2.6vh;padding:6vh 5vw 6vh;text-align:center;box-shadow:0 4vh 9vh #000c;animation:sale .8s cubic-bezier(.2,1.2,.3,1);display:grid;gap:2.4vh}
+.carta::before{content:"";position:absolute;inset:1.6vh;border:2px solid #cdb98f;border-radius:1.8vh;pointer-events:none}
+@keyframes sale{from{transform:translateY(30vh) scale(.7);opacity:0}}
+.carta .q{margin:0;font:400 min(6.4vw,11vh)/1.02 Anton,Impact,sans-serif;text-transform:uppercase;text-wrap:balance}
+.carta .x{margin:0;font:600 min(2.6vw,4.6vh)/1.3 Sora,sans-serif;color:#4a443a;text-wrap:balance}
+.resp{margin:1vh auto 0;display:inline-block;padding:1.6vh 3vw;border-radius:1.6vh;background:#7a1f1f;color:var(--paper);font:400 min(5vw,8.5vh)/1 Anton,Impact,sans-serif;text-transform:uppercase;animation:sale .7s cubic-bezier(.2,1.6,.4,1)}
+@media(prefers-reduced-motion:reduce){.sobre,.carta,.resp{animation:none}}
+</style>
+</head>
+<body>
+<header><h1><em>Desempate</em></h1><p class="sub" id="sub">Pregunta de aproximación · gana el que más se acerca</p></header>
+<main class="stage" id="stage"></main>
+<script type="module">
+import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, doc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { firebaseConfig } from "./config.js";
+import { DESEMPATE, normalizarDesempate } from "./desempate.js?v=1";
+
+const $ = id => document.getElementById(id);
+const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+let e = normalizarDesempate(null), antes = null;
+function pintar(){
+  if (e.fase === antes) return;
+  const st = $("stage");
+  if (e.fase === "sobre") st.innerHTML = `<div class="sobre" role="img" aria-label="Sobre cerrado"></div>`;
+  else if (antes === "pregunta" && e.fase === "respuesta") st.querySelector(".carta").insertAdjacentHTML("beforeend", `<p class="resp">${esc(DESEMPATE.respuesta)}</p>`);
+  else st.innerHTML = `<article class="carta"><p class="q">${esc(DESEMPATE.pregunta)}</p><p class="x">${esc(DESEMPATE.aclaracion)}</p>${e.fase === "respuesta" ? `<p class="resp">${esc(DESEMPATE.respuesta)}</p>` : ""}</article>`;
+  antes = e.fase;
+}
+pintar();
+if (!String(firebaseConfig.apiKey).includes("PEGAR")){
+  const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
+  onSnapshot(doc(getFirestore(app), "juegos", "desempate"), s => { e = normalizarDesempate(s.exists() ? s.data() : null); pintar(); }, () => {});
+}
+</script>
+</body>
+</html>
