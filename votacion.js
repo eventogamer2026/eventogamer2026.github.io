@@ -23,7 +23,7 @@ const LUPA = `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"
 
 export function iniciarVotacion(VOTACION, ITEMS){
   const grid = $("grid"), msg = $("msg");
-  let points = ITEMS.map(() => 0), voters = 0, saved = null, draft = [], myId = null, abierta = true, busy = false, cur = 0;
+  let points = ITEMS.map(() => 0), voters = 0, saved = null, draft = [], myId = null, abierta = true, revelados = 0, busy = false, cur = 0;
   // Dentro de la tele (tv.html) la página se muestra siempre en modo pantalla
   const enTV = window.self !== window.top;
   if (enTV) document.body.classList.add("tv");
@@ -78,10 +78,21 @@ export function iniciarVotacion(VOTACION, ITEMS){
       el.querySelectorAll(".pick,.medal").forEach(t => t.remove());
       const ph = el.querySelector(".ph");
       if (!screen && pos >= 0) ph.insertAdjacentHTML("beforeend", `<span class="pick p${pos}">${LUGAR[pos]}</span>`);
-      if (!abierta && rk[i] >= 0 && rk[i] < 3) ph.insertAdjacentHTML("beforeend", `<span class="medal m${rk[i]}">${LUGAR[rk[i]]} lugar</span>`);
       const k = podio.indexOf(i);
-      el.classList.toggle("out", k < 0);
-      el.style.order = abierta || k < 0 ? "" : k;
+      if (screen && !abierta){
+        // Podio en la tele: orden olímpico (2° · 1° · 3°), se revela de a uno desde el panel (3°, 2°, 1°)
+        if (k >= 0) ph.insertAdjacentHTML("beforeend", `<span class="medal m${k}">${LUGAR[k]} lugar</span>`);
+        el.classList.toggle("out", k < 0);
+        const tapada = el.classList.contains("oculto");
+        el.classList.toggle("oculto", k >= 0 && revelados < 3 - k);
+        if (tapada && !el.classList.contains("oculto")){ el.classList.remove("revela"); void el.offsetWidth; el.classList.add("revela"); }
+        el.dataset.lugar = k >= 0 ? `${LUGAR[k]} lugar` : "";
+        el.style.order = k < 0 ? "" : [1, 0, 2][k];
+      } else {
+        if (!abierta && rk[i] >= 0 && rk[i] < 3) ph.insertAdjacentHTML("beforeend", `<span class="medal m${rk[i]}">${LUGAR[rk[i]]} lugar</span>`);
+        el.classList.remove("out", "oculto");
+        el.style.order = "";
+      }
     });
     encajar();
     const same = saved && draft.length === 3 && draft.every((v, k) => v === saved[k]);
@@ -97,13 +108,24 @@ export function iniciarVotacion(VOTACION, ITEMS){
   // En la tele: elige cuántas columnas usar para que todas las tarjetas entren sin scrollear
   function encajar(){
     if (!isScreen()){ grid.style.gridTemplateColumns = ""; return; }
-    const vis = [...grid.querySelectorAll(".c")].filter(c => !(document.body.classList.contains("res") && c.classList.contains("out")));
+    const res = document.body.classList.contains("res");
+    const vis = [...grid.querySelectorAll(".c")].filter(c => !(res && c.classList.contains("out")));
     const n = vis.length; if (!n) return;
     grid.style.gridTemplateColumns = "";
     const W = grid.clientWidth, H = grid.clientHeight, cs = getComputedStyle(grid);
     const gx = parseFloat(cs.columnGap) || 16, gy = parseFloat(cs.rowGap) || 16;
     const ph = vis[0].querySelector(".ph"), asp = parseFloat(getComputedStyle(ph).aspectRatio.split("/").reduce((a, b) => a / b)) || .75;
     const extra = vis[0].querySelector(".info").scrollHeight + 8;
+    if (res){
+      // Podio: 3° = base, 2° un 5% más grande, 1° otro 5% más grande; columnas en orden 2° · 1° · 3°
+      const f = [1.1025, 1.05, 1];
+      const porAncho = (W - gx * (n - 1)) / f.slice(0, n).reduce((a, b) => a + b, 0);
+      const porAlto = (H - extra) * asp / f[0];
+      const w = Math.max(80, Math.floor(Math.min(porAncho, porAlto, 560)));
+      const orden = n === 3 ? [1, 0, 2] : n === 2 ? [1, 0] : [0];
+      grid.style.gridTemplateColumns = orden.map(k => `${Math.floor(w * f[k])}px`).join(" ");
+      return;
+    }
     let best = 0, cols = 1;
     for (let c = 1; c <= n; c++){
       const r = Math.ceil(n / c);
@@ -171,7 +193,7 @@ export function iniciarVotacion(VOTACION, ITEMS){
     myId = u.uid;
     if (!started){
       started = true;
-      onSnapshot(votacion, s => { abierta = !s.exists() || s.data().abierta !== false; render(); });
+      onSnapshot(votacion, s => { abierta = !s.exists() || s.data().abierta !== false; revelados = s.exists() ? (s.data().revelados | 0) : 0; render(); });
       onSnapshot(votos, snap => {
         points = ITEMS.map(() => 0); voters = 0;
         let mine = null;

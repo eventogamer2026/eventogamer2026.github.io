@@ -175,8 +175,8 @@ const VOTS = SECCIONES.filter(s => s.votacion);
 $("vts").innerHTML = VOTS.map(s => `<div class="vt" data-v="${s.votacion}">
   <b></b>
   <div class="st"><span class="est"></span> · <span class="cnt">0 votantes</span></div>
-  <ol class="top"></ol>
   <div class="row"><button class="btn tog">Cerrar votación</button><button class="btn warn rst">Reiniciar votos</button></div>
+  <div class="row rev" hidden><button class="btn" data-r="1">Mostrar 3° puesto</button><button class="btn" data-r="2">Mostrar 2° puesto</button><button class="btn" data-r="3">Mostrar 1° puesto</button></div>
   <div class="ask" hidden><span>¿Borrar todos los votos de esta votación? No se puede deshacer.</span>
     <div class="row"><button class="btn warn yes">Sí, borrar</button><button class="btn no">Cancelar</button></div></div>
 </div>`).join("");
@@ -188,8 +188,10 @@ function pintarVotacion(v){
   el.querySelector(".est").innerHTML = abierta ? '<span class="a">Abierta</span>' : '<span class="c">Cerrada</span>';
   el.querySelector(".cnt").textContent = (e.votantes || 0) === 1 ? "1 votante" : (e.votantes || 0) + " votantes";
   el.querySelector(".tog").textContent = abierta ? "Cerrar votación" : "Reabrir votación";
-  const ol = el.querySelector(".top"); ol.replaceChildren();
-  (e.top || []).forEach(([nombre, pts]) => { const li = document.createElement("li"); li.textContent = `${nombre} · ${pts} pts`; ol.appendChild(li); });
+  // Con la votación cerrada, el podio se revela de a uno: 3°, 2° y 1°
+  const rev = el.querySelector(".rev"), r = e.revelados || 0;
+  rev.hidden = abierta;
+  rev.querySelectorAll("[data-r]").forEach(b => { const n = +b.dataset.r; b.disabled = n !== r + 1; b.classList.toggle("pri", n === r + 1); b.textContent = (n <= r ? "✓ " : "") + `Mostrar ${4 - n}° puesto`; });
 }
 
 function escuchar(){
@@ -197,7 +199,7 @@ function escuchar(){
   onSnapshot(tv, s => { actual = s.exists() ? s.data().seccion : "inicio"; pintarSecciones(); });
   VOTS.forEach(({ votacion: v }) => {
     estado[v] = { abierta: true, votantes: 0, top: [], ids: [] };
-    onSnapshot(doc(db, "votaciones", v), s => { estado[v].abierta = !s.exists() || s.data().abierta !== false; pintarVotacion(v); });
+    onSnapshot(doc(db, "votaciones", v), s => { estado[v].abierta = !s.exists() || s.data().abierta !== false; estado[v].revelados = s.exists() ? (s.data().revelados | 0) : 0; pintarVotacion(v); });
     onSnapshot(collection(db, "votaciones", v, "votos"), snap => {
       const items = ITEMS[v], pts = items.map(() => 0); let n = 0; const ids = [];
       snap.forEach(d => {
@@ -217,8 +219,11 @@ $("vts").addEventListener("click", async e => {
   const el = e.target.closest(".vt"); if (!el) return;
   const v = el.dataset.v, ask = el.querySelector(".ask");
   if (e.target.closest(".tog")){
-    try { await setDoc(doc(db, "votaciones", v), { abierta: estado[v].abierta === false }, { merge: true }); say(""); }
+    try { await setDoc(doc(db, "votaciones", v), { abierta: estado[v].abierta === false, revelados: 0 }, { merge: true }); say(""); }
     catch (err){ say("No se pudo cambiar el estado de la votación."); }
+  } else if (e.target.closest("[data-r]")){
+    try { await setDoc(doc(db, "votaciones", v), { revelados: +e.target.closest("[data-r]").dataset.r }, { merge: true }); say(""); }
+    catch (err){ say("No se pudo mostrar el puesto."); }
   } else if (e.target.closest(".rst")) ask.hidden = false;
   else if (e.target.closest(".no")) ask.hidden = true;
   else if (e.target.closest(".yes")){

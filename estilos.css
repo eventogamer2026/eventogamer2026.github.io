@@ -126,3 +126,33 @@ body.res .grid{gap:2vh 3vw}
 body.res .name{font-size:clamp(18px,2vw,30px)}
 body.res .n{font-size:clamp(22px,2.6vw,40px)}
 body.res .medal{font-size:clamp(14px,1.6vw,24px);padding:.3em .8em}
+
+/* Variante "lado" (tele, votación abierta): todo a la izquierda, las fotos ocupan ~75% a la derecha */
+.qr .pts-s{display:none}
+body.screen.lado:not(.res) .band{display:grid;grid-template-columns:minmax(0,25fr) minmax(0,75fr);grid-template-rows:auto auto minmax(0,1fr);grid-template-areas:"tit grid" "est grid" "side grid";column-gap:2.6vw;row-gap:2vh}
+body.screen.lado:not(.res) .top,body.screen.lado:not(.res) .wrap{display:contents}
+body.screen.lado:not(.res) .top>div:first-child{grid-area:tit}
+body.screen.lado:not(.res) .top>.links{grid-area:est;justify-content:flex-start}
+body.screen.lado:not(.res) .grid{grid-area:grid}
+body.screen.lado:not(.res) .side{grid-area:side;width:100%;align-self:start}
+body.screen.lado:not(.res) h1{font-size:min(3.7vw,7.5vh);line-height:1.05;white-space:nowrap}
+body.screen.lado:not(.res) .how,body.screen.lado:not(.res) .side .links{display:none}
+body.screen.lado:not(.res) .qr{padding:1.6vw}
+body.screen.lado:not(.res) .qr #qr{width:100%;margin-bottom:1.4vh}
+body.screen.lado:not(.res) .qr b{font-size:min(1.6vw,2.9vh)}
+body.screen.lado:not(.res) .qr .pts-s{display:block;margin-top:.8vh;font-size:min(1vw,1.8vh);font-weight:700;white-space:nowrap}
+
+/* Podio en la tele: sin estado arriba, título en un renglón, tarjetas tapadas hasta revelarlas */
+body.res .top .links{display:none}
+body.res h1 br{display:none}
+body.res .grid{align-items:end}
+body.res .c.oculto{border-style:dashed;background:transparent}
+body.res .c.oculto>*{visibility:hidden}
+body.res .c.oculto::before{content:"?";position:absolute;inset:0;display:grid;place-items:center;font:800 clamp(80px,14vw,220px)/1 "Inter",sans-serif;color:var(--line)}
+body.res .c.oculto::after{content:attr(data-lugar);position:absolute;left:0;right:0;bottom:6%;text-align:center;font-weight:800;font-size:clamp(16px,1.8vw,28px);color:var(--mute)}
+body.res .c.revela{animation:revela .7s cubic-bezier(.2,1.4,.4,1)}
+@keyframes revela{from{transform:scale(.6) rotateY(90deg);opacity:0}}
+
+h1 .rs{display:none}
+body.res h1 .rs{display:inline}
+body.screen.res h1{white-space:nowrap;font-size:min(4.2vw,8vh)}
