@@ -63,7 +63,7 @@ function pintar(){
     <table>${JUEGOS_MARCADOR.map((j, k) => `<tr><td>${esc(j)}</td><td data-n="${revelado ? e.juegos[k] : ""}">${revelado ? e.juegos[k] : "?"}</td></tr>`).join("")}</table>
     <div class="tot"><span>Total</span><b data-n="${revelado ? e.total : ""}">${revelado ? e.total : "?"}</b></div></section>`).join("");
   const c = $("cartel");
-  if (!revelado){ c.textContent = "¿Quién se lleva la noche?"; c.classList.remove("sale"); yaAnimado = false; return; }
+  if (!revelado){ c.textContent = "¿Quién se lleva el gran premio?"; c.classList.remove("sale"); yaAnimado = false; return; }
   const texto = g === null ? "¡Empate!" : `¡Ganó ${m[g].nombre}!`;
   if (yaAnimado || quieto){ c.textContent = texto; return; }
   // Primera vez que se revela: los números cuentan desde cero y después aparece el cartel

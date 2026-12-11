@@ -149,19 +149,7 @@ import { marcador } from "./marcador.js?v=3";
 
 const $ = id => document.getElementById(id);
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-const SILBATO = `<svg class="refico" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Árbitro">
-  <path d="M11 61v-6c0-8 5.5-12.5 13-14l8 6 8-6c7.5 1.5 13 6 13 14v6"/>
-  <path d="M18 49v12M24 45v16M30 48v13M36 48v13M42 45v16"/>
-  <path d="M27.5 33v6l4.5 4 4.5-4v-6"/>
-  <ellipse cx="32" cy="22" rx="9.5" ry="11"/>
-  <path d="M22.8 19c.6-7 4.4-10.5 9.2-10.5s8.6 3.5 9.2 10.5c-1.8-2.6-4.4-3.6-6.5-3.2-1 1.6-3.4 2.6-6.4 2.2-2.4-.3-4.4.1-5.5 1z" fill="currentColor"/>
-  <path d="M22.5 21c-2.2 0-2.6 4.6 0 4.8M41.5 21c2.2 0 2.6 4.6 0 4.8"/>
-  <path d="M28.3 21.5h.1M35.6 21.5h.1" stroke-width="3.2"/>
-  <path d="M50 54l-2.5-9c-1.5-5-4.5-9-9.5-11"/>
-  <path d="M27 28.5h6.5v3H27z" fill="#fff"/>
-  <rect x="33" y="25.5" width="8.5" height="9" rx="3.2" fill="#fff"/>
-  <path d="M33 28.5h5M33 31.5h5"/>
-</svg>`;
+const SILBATO = `<img class="refico" src="arbitro.png" alt="Árbitro">`;
 const pill = (n, cl = "") => `<li class="amigo${cl}">${esc(n)}</li>`;
 let datos = { adivina: null, apariencias: null }, ev = normalizarEvento(null), antes = new Set(), sorteoVisto = null, timers = [];
 
