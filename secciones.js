@@ -2,8 +2,8 @@
 // "pagina" es lo que abre la tele; si no tiene, muestra un cartel de "Próximamente".
 export const SECCIONES = [
   { id: "inicio",          nombre: "Inicio",                     pagina: "index.html#tv" },
-  { id: "disfraz",         nombre: "1. Mejor disfraz",           pagina: "disfraz.html#pantalla", votacion: "disfraz" },
-  { id: "sticker",         nombre: "2. Sticker del año",         pagina: "sticker.html#pantalla", votacion: "sticker" },
+  { id: "disfraz",         nombre: "Mejor disfraz",           pagina: "disfraz.html#pantalla", votacion: "disfraz" },
+  { id: "sticker",         nombre: "Sticker del año",         pagina: "sticker.html#pantalla", votacion: "sticker" },
   { id: "adivina",         nombre: "Adiviná la cifra",           pagina: "adivina.html", juego: "adivina" },
   { id: "apariencias",     nombre: "Las apariencias engañan", pagina: "apariencias.html", juego: "apariencias" },
   { id: "desempate",       nombre: "Desempate",                  pagina: "desempate.html" },
