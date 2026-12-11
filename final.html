@@ -72,7 +72,7 @@ body{color:var(--ink);font:500 18px/1.35 "Work Sans",system-ui,sans-serif;overfl
 /* Emoji de la categoría, en negro, a la derecha del recuadro blanco */
 .q.con-emo{position:relative;padding-right:calc(2.4vw + min(6vw,10vh))}
 .q .emo{position:absolute;right:1.8vw;top:50%;transform:translateY(-50%);width:min(5vw,8.6vh);height:min(5vw,8.6vh);display:block}
-.q .emo svg{width:100%;height:100%;display:block}
+.q .emo{object-fit:contain}
 .bonus .mas{font:400 min(4vw,7vh)/1 Anton,Impact,sans-serif;color:#1d0b33;background:var(--oro);padding:1vh 2.2vw;border-radius:1.4vh;transform:rotate(-3deg);box-shadow:0 .8vh 0 #0006;margin-bottom:-1vh}
 .bonus{display:grid;place-items:center;text-align:center;align-content:center;gap:3vh}
 .bonus .tag{font:400 min(7vw,12vh)/1 Anton,Impact,sans-serif;color:var(--oro);text-transform:uppercase;text-shadow:0 .8vh 0 #0006;animation:late 1.4s ease-in-out infinite}
@@ -105,10 +105,10 @@ body{color:var(--ink);font:500 18px/1.35 "Work Sans",system-ui,sans-serif;overfl
 import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getFirestore, doc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { firebaseConfig } from "./config.js";
-import { PREGUNTAS, TIEMPO, TOTAL_NORMALES, numero, COLORES, FORMAS, ms, normalizarDesafio, tabla, reveladasHasta, ICONOS } from "./desafio.js?v=4";
+import { PREGUNTAS, TIEMPO, TOTAL_NORMALES, numero, COLORES, FORMAS, ms, normalizarDesafio, tabla, reveladasHasta, ICONOS } from "./desafio.js?v=5";
 import { EQUIPOS } from "./evento.js?v=1";
 
-const emo = p => ICONOS[p.emoji] ? `<span class="emo" aria-hidden="true">${ICONOS[p.emoji]}</span>` : "";
+const emo = p => ICONOS[p.emoji] ? `<img class="emo" src="${ICONOS[p.emoji]}" alt="" aria-hidden="true">` : "";
 const $ = id => document.getElementById(id);
 const REGALO = `<svg class="regalo" viewBox="0 16 200 246" role="img" aria-label="Caja de regalo sorpresa">
   <defs><clipPath id="cuerpo"><rect x="14" y="80" width="172" height="172" rx="6"/></clipPath><clipPath id="tapa"><rect x="6" y="52" width="188" height="32" rx="6"/></clipPath></defs>
@@ -173,7 +173,7 @@ function pintar(){
   }
   if (e.fase === "podio"){
     const t = tabla(e, resp);
-    const orden = t.length >= 3 ? [t[1], t[0], t[2], ...t.slice(3)] : t.length === 2 ? [t[1], t[0]] : t;
+    const orden = t.length >= 3 ? [t[1], t[0], t[2]] : t.length === 2 ? [t[1], t[0]] : t;
     const alto = f => { const i = t.indexOf(f); return [32, 24, 18][i] ?? 14; };
     st.innerHTML = `<div class="podio"><p class="gana">${t.length ? `¡Ganó ${esc(t[0].nombre)}!` : "Desafío final"}</p>
       <div class="cols">${orden.map((f, k) => { const i = t.indexOf(f); return `<div class="col">${i === 0 ? REGALO : ""}<span class="n">${esc(f.nombre)}</span><span class="p">${num(f.total)}</span>
@@ -182,15 +182,15 @@ function pintar(){
   }
   if (p.bonus){
     st.innerHTML = e.fase === "pregunta"
-      ? `<div class="bonus"><div class="mas">+500 puntos!</div><div class="tag">¡Pregunta bonus!</div><p class="q con-emo">${esc(p.texto)}${emo(p)}</p><p class="papel">Respondé anotando en un papel</p></div>`
-      : `<div class="bonus"><p class="q con-emo">${esc(p.texto)}${emo(p)}</p><div class="fecha">${esc(p.respuesta)}</div><p class="nota${e.nota ? "" : " oculta"}">${esc(p.nota || "")}</p></div>`;
+      ? `<div class="bonus"><div class="mas">¡+500 puntos!</div><div class="tag">¡Pregunta bonus!</div><p class="q${ICONOS[p.emoji] ? " con-emo" : ""}">${esc(p.texto)}${emo(p)}</p><p class="papel">Respondé anotando en un papel</p></div>`
+      : `<div class="bonus"><p class="q${ICONOS[p.emoji] ? " con-emo" : ""}">${esc(p.texto)}${emo(p)}</p><div class="fecha">${esc(p.respuesta)}</div><p class="nota${e.nota ? "" : " oculta"}">${esc(p.nota || "")}</p></div>`;
     return;
   }
   const rev = e.fase === "revelado";
   const quien = i => respIdx.filter(r => r.opcion === i).map(r => `<span>${esc(r.nombre)}</span>`).join("");
   const t = tabla(e, resp, reveladasHasta(e));
   st.innerHTML = `<div class="preg${rev ? " rev" : ""}">
-    <div class="ptop"><p class="q con-emo">${esc(p.texto)}${emo(p)}</p>${rev ? "" : `<div class="reloj"><b>${TIEMPO}</b></div>`}</div>
+    <div class="ptop"><p class="q${ICONOS[p.emoji] ? " con-emo" : ""}">${esc(p.texto)}${emo(p)}</p>${rev ? "" : `<div class="reloj"><b>${TIEMPO}</b></div>`}</div>
     <div class="ops">${p.opciones.map((o, i) => `<div class="op ${rev ? (i === p.correcta ? "bien" : "mal") : ""}" style="background:${COLORES[i]}">${FORMAS[i]}<span>${esc(o)}</span>
       ${rev ? `<span class="quien">${i === p.correcta ? `<b class="ok">✓</b>` : ""}${quien(i)}</span>` : "<span></span>"}</div>`).join("")}</div>
     <div class="pie">${rev
