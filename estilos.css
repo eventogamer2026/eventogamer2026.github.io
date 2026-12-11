@@ -157,3 +157,11 @@ h1 .rs{display:none}
 body.res h1 .rs{display:inline}
 body.screen.res h1{white-space:nowrap;font-size:min(4.2vw,8vh)}
 body.votado .send{display:none}
+/* Sticker (Press Start 2P es muy ancha: cada letra mide 1em) */
+body.stickers.screen.lado:not(.res) .kick{display:none}
+body.stickers.screen.lado:not(.res) h1{font-size:min(1.4vw,2.6vh);line-height:1.6}
+body.stickers.screen.lado:not(.res) .qr b{font-size:min(.85vw,1.6vh);line-height:1.6;display:block}
+body.stickers.screen.lado:not(.res) .grid{justify-content:center}
+body.stickers.screen.res .kick{display:none}
+body.stickers.screen.res h1{font-size:min(2.4vw,4.4vh)}
+body.res .c.oculto{border-color:var(--line)!important;box-shadow:none!important}
