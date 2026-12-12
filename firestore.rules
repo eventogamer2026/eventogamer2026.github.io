@@ -69,7 +69,7 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/desafio_jug/$(request.resource.data.nombre)).data.uid == request.auth.uid
         && desafio().fase == 'pregunta'
         && desafio().idx == request.resource.data.idx
-        && request.time < desafio().inicio + duration.value(23, 's');
+        && request.time < desafio().inicio + duration.value(33, 's');
       allow delete: if organiza();
     }
 

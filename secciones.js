@@ -8,5 +8,5 @@ export const SECCIONES = [
   { id: "apariencias",     nombre: "Las apariencias engañan", pagina: "apariencias.html", juego: "apariencias" },
   { id: "desempate",       nombre: "Desempate",                  pagina: "desempate.html" },
   { id: "ganador",         nombre: "Resultado final",            pagina: "ganador.html" },
-  { id: "final",           nombre: "Desafío final",              pagina: "final.html" },
+  { id: "final",           nombre: "Trivia final",              pagina: "final.html" },
 ];

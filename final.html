@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Desafío final</title>
+<title>Trivia final</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Work+Sans:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -98,14 +98,14 @@ body{color:var(--ink);font:500 18px/1.35 "Work Sans",system-ui,sans-serif;overfl
 </style>
 </head>
 <body>
-<header class="bar"><h1 class="ttl">Desafío <em>final</em></h1><span class="nro" id="nro"></span><span class="eq" id="eq" hidden></span></header>
+<header class="bar"><h1 class="ttl">Trivia <em>final</em></h1><span class="nro" id="nro"></span><span class="eq" id="eq" hidden></span></header>
 <main class="stage" id="stage"></main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script type="module">
 import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getFirestore, doc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { firebaseConfig } from "./config.js";
-import { PREGUNTAS, TIEMPO, TOTAL_NORMALES, numero, COLORES, FORMAS, ms, normalizarDesafio, tabla, reveladasHasta, ICONOS } from "./desafio.js?v=6";
+import { PREGUNTAS, TIEMPO, TOTAL_NORMALES, numero, COLORES, FORMAS, ms, normalizarDesafio, tabla, reveladasHasta, ICONOS } from "./desafio.js?v=7";
 import { EQUIPOS } from "./evento.js?v=1";
 
 const emo = p => ICONOS[p.emoji] ? `<img class="emo" src="${ICONOS[p.emoji]}" alt="" aria-hidden="true">` : "";
@@ -147,7 +147,7 @@ function pintar(){
   $("nro").textContent = (e.fase === "pregunta" || e.fase === "revelado") ? (p.bonus ? "Pregunta bonus" : `Pregunta ${numero(e.idx)} de ${TOTAL_NORMALES}`) : "";
   // Solo se redibuja la escena si cambió algo visible (así el QR y las animaciones no se reinician)
   const respIdx = respuestasDe(e.idx);
-  const k = JSON.stringify([e.fase, e.idx, e.nota, e.equipo, e.jugadores, Object.keys(jug).sort(), e.fase === "pregunta" ? respIdx.map(r => r.nombre).sort() : resp.length, ms(e.inicio)]);
+  const k = JSON.stringify([e.fase, e.idx, e.nota, e.equipo, e.pq, e.jugadores, Object.keys(jug).sort(), e.fase === "pregunta" ? respIdx.map(r => r.nombre).sort() : resp.length, ms(e.inicio)]);
   if (k === clave) return;
   const st = $("stage");
   // Bonus revelado: mostrar la otra respuesta válida sin redibujar (la fecha queda fija, sin moverse ni reanimarse)
@@ -159,7 +159,7 @@ function pintar(){
   clearInterval(reloj);
 
   if (e.fase === "espera"){
-    st.innerHTML = `<div class="bonus"><p class="big">Desafío final</p><p class="lead">En un ratito juega el equipo ganador.</p></div>`;
+    st.innerHTML = `<div class="bonus"><p class="big">Trivia final</p><p class="lead">En un ratito juega el equipo ganador.</p></div>`;
     return;
   }
   if (e.fase === "entrada"){
@@ -175,14 +175,14 @@ function pintar(){
     const t = tabla(e, resp);
     const orden = t.length >= 3 ? [t[1], t[0], t[2]] : t.length === 2 ? [t[1], t[0]] : t;
     const alto = f => { const i = t.indexOf(f); return [32, 24, 18][i] ?? 14; };
-    st.innerHTML = `<div class="podio"><p class="gana">${t.length ? `¡Ganó ${esc(t[0].nombre)}!` : "Desafío final"}</p>
+    st.innerHTML = `<div class="podio"><p class="gana">${t.length ? `¡Ganó ${esc(t[0].nombre)}!` : "Trivia final"}</p>
       <div class="cols">${orden.map((f, k) => { const i = t.indexOf(f); return `<div class="col">${i === 0 ? REGALO : ""}<span class="n">${esc(f.nombre)}</span><span class="p">${num(f.total)}</span>
         <div class="b" style="height:${alto(f)}vh;background:${COLORES[i % 4]};animation-delay:${(t.length - i) * .35}s">${i + 1}°</div></div>`; }).join("")}</div></div>`;
     return;
   }
   if (p.bonus){
     st.innerHTML = e.fase === "pregunta"
-      ? `<div class="bonus"><div class="mas">¡+500 puntos!</div><div class="tag">¡Pregunta bonus!</div><p class="q${ICONOS[p.emoji] ? " con-emo" : ""}">${esc(p.texto)}${emo(p)}</p><p class="papel">Respondé anotando en un papel</p></div>`
+      ? `<div class="bonus"><div class="mas">¡+500 puntos!</div><div class="tag">¡Pregunta bonus!</div>${e.pq ? `<p class="q${ICONOS[p.emoji] ? " con-emo" : ""}">${esc(p.texto)}${emo(p)}</p><p class="papel">Respondé anotando en un papel</p>` : ""}</div>`
       : `<div class="bonus"><p class="q${ICONOS[p.emoji] ? " con-emo" : ""}">${esc(p.texto)}${emo(p)}</p><div class="fecha">${esc(p.respuesta)}</div><p class="nota${e.nota ? "" : " oculta"}">${esc(p.nota || "")}</p></div>`;
     return;
   }

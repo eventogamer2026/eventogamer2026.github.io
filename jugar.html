@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Desafío final · Jugar</title>
+<title>Trivia final · Jugar</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Work+Sans:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -38,14 +38,14 @@ button:focus-visible{outline:3px solid var(--oro);outline-offset:3px}
 </style>
 </head>
 <body>
-<header><h1>Desafío <em>final</em></h1><span id="yo"></span></header>
+<header><h1>Trivia <em>final</em></h1><span id="yo"></span></header>
 <main id="app"><p class="msg">Conectando…</p></main>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getFirestore, doc, collection, setDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { firebaseConfig } from "./config.js";
-import { PREGUNTAS, TIEMPO, TOTAL_NORMALES, numero, COLORES, FORMAS, ms, normalizarDesafio, tabla, puntosDe, reveladasHasta } from "./desafio.js?v=6";
+import { PREGUNTAS, TIEMPO, TOTAL_NORMALES, numero, COLORES, FORMAS, ms, normalizarDesafio, tabla, puntosDe, reveladasHasta } from "./desafio.js?v=7";
 
 const $ = id => document.getElementById(id);
 const num = n => Number(n).toLocaleString("es-AR");
@@ -83,7 +83,7 @@ function pintar(forzar){
   if (yo && (!e.jugadores.includes(yo) || (jug[yo] && jug[yo].uid !== uid))) { yo = null; guardar(null); }
   if (yo && !jug[yo] && e.fase !== "espera" && !reentrando) { reentrando = true; elegirNombre(yo).finally(() => { reentrando = false; }); return; }
 
-  if (e.fase === "espera" || !e.jugadores.length){ a.innerHTML = `<p class="big">Todavía no</p><p class="msg">El desafío final empieza cuando se conozca el equipo ganador. Dejá esta página abierta.</p>`; return; }
+  if (e.fase === "espera" || !e.jugadores.length){ a.innerHTML = `<p class="big">Todavía no</p><p class="msg">La trivia final empieza cuando se conozca el equipo ganador. Dejá esta página abierta.</p>`; return; }
   if (!yo){
     a.innerHTML = `<p class="big">¿Quién sos?</p><p class="msg">Tocá tu nombre.</p>
       <div class="nombres">${e.jugadores.map(n => `<button data-n="${esc(n)}"${jug[n] && jug[n].uid !== uid ? " disabled" : ""}>${esc(n)}${jug[n] && jug[n].uid !== uid ? "<br><small>ya entró</small>" : ""}</button>`).join("")}</div>

@@ -117,7 +117,7 @@ code{overflow-wrap:anywhere}
       <div id="marc"></div>
     </section>
     <section class="card" style="margin-top:16px">
-      <h2>Desafío final</h2>
+      <h2>Trivia final</h2>
       <div id="desaf"></div>
     </section>
     <section class="card" style="margin-top:16px">
@@ -134,12 +134,12 @@ import { getFirestore, doc, collection, setDoc, deleteDoc, getDocs, onSnapshot, 
 import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { firebaseConfig, ORGANIZA, DISFRACES } from "./config.js";
 import { STICKERS } from "./stickers.js";
-import { SECCIONES } from "./secciones.js?v=3";
+import { SECCIONES } from "./secciones.js?v=4";
 import { montarApariencias } from "./control-apariencias.js?v=18";
 import { AMIGOS, EQUIPOS, normalizarEvento, sortearEquipos } from "./evento.js?v=1";
 import { montarAdivina } from "./control-adivina.js?v=6";
 import { montarMarcador } from "./control-marcador.js?v=4";
-import { montarDesafio } from "./control-desafio.js?v=7";
+import { montarDesafio } from "./control-desafio.js?v=8";
 
 const $ = id => document.getElementById(id);
 const ITEMS = { disfraz: DISFRACES, sticker: STICKERS };

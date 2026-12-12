@@ -1,9 +1,9 @@
 // ─────────────────────────────────────────────────────────────
-//  Desafío final (tipo Kahoot) para el equipo ganador.
+//  Trivia final (tipo Kahoot) para el equipo ganador.
 //  Estado: juegos/desafio · Jugadores: desafio_jug/{nombre} · Respuestas: desafio_resp/{idx_nombre}
 //  Puntos: si acierta, de 1000 (al instante) a 500 (justo al final del tiempo).
 // ─────────────────────────────────────────────────────────────
-export const TIEMPO = 20; // segundos por pregunta
+export const TIEMPO = 30; // segundos por pregunta
 
 export const PREGUNTAS = [
   { emoji: "villano", texto: "¿Cuál de estos villanos NO es de Marvel?",
@@ -43,7 +43,7 @@ export const FORMAS = [
 export const ms = x => x == null ? null : typeof x === "number" ? x : typeof x.toMillis === "function" ? x.toMillis() : x.seconds != null ? x.seconds * 1000 : null;
 
 // nota: si ya se mostró la otra respuesta aceptada de la pregunta bonus
-export const desafioInicial = () => ({ fase: "espera", equipo: null, jugadores: [], idx: 0, inicio: null, inicios: {}, nota: false });
+export const desafioInicial = () => ({ fase: "espera", equipo: null, jugadores: [], idx: 0, inicio: null, inicios: {}, nota: false, pq: false });
 export function normalizarDesafio(s){
   const e = { ...desafioInicial(), ...(s || {}) };
   if (!["espera", "entrada", "pregunta", "revelado", "podio"].includes(e.fase)) e.fase = "espera";
@@ -51,6 +51,7 @@ export function normalizarDesafio(s){
   if (!PREGUNTAS[e.idx]) e.idx = 0;
   if (!e.inicios || typeof e.inicios !== "object") e.inicios = {};
   e.nota = e.nota === true;
+  e.pq = e.pq === true; // bonus: si ya se mostró el texto de la pregunta (antes solo el título)
   return e;
 }
 
