@@ -1,6 +1,6 @@
 // Tarjeta del panel: Trivia final (tipo Kahoot) para el equipo ganador
 import { doc, collection, setDoc, deleteDoc, getDocs, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import { PREGUNTAS, TIEMPO, numero, ms, desafioInicial, normalizarDesafio, tabla, reveladasHasta } from "./desafio.js?v=8";
+import { PREGUNTAS, TIEMPO, numero, ms, desafioInicial, normalizarDesafio, tabla, reveladasHasta } from "./desafio.js?v=9";
 import { marcador, ganador } from "./marcador.js?v=3";
 import { EQUIPOS } from "./evento.js?v=1";
 

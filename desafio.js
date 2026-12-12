@@ -9,7 +9,7 @@ export const PREGUNTAS = [
   { emoji: "villano", texto: "¿Cuál de estos villanos NO es de Marvel?",
     opciones: ["Baron Zemo", "Black Manta", "Taskmaster", "Crossbones"], correcta: 1 },
   { emoji: "billete", texto: "¿Qué prócer aparece en el billete de 20.000 pesos argentinos?",
-    opciones: ["Domingo Faustino Sarmiento", "Juan Bautista Alberdi", "Manuel Belgrano", "Martín Miguel de Güemes"], correcta: 1 },
+    opciones: ["Juan Bautista Alberdi", "Domingo Faustino Sarmiento", "Manuel Belgrano", "Martín Miguel de Güemes"], correcta: 0 },
   { emoji: "cartas", texto: "Según el reglamento oficial del UNO, si al empezar se da vuelta un +4, ¿qué pasa?",
     opciones: ["El primer jugador roba 4", "Se elige color y se sigue", "Se devuelve al mazo, se mezcla y se da vuelta otra", "El que reparte roba 4"], correcta: 2 },
   { bonus: true, emoji: "anillo", texto: "¿Cuál es la fecha exacta del gran casamiento gamer 2027?",
