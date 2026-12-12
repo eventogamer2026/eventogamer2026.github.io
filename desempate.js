@@ -1,7 +1,7 @@
 // Pregunta de desempate (documento juegos/desempate)
 export const DESEMPATE = {
   pregunta: "¿Qué día salió Super Mario Bros.?",
-  aclaracion: "Salió para la Family Computer (Famicom) en Japón, el día…",
+  aclaracion: "Se lanzó para la Family Computer (Famicom) en Japón, el día…",
   respuesta: "13 de septiembre de 1985",
 };
 // fase: "sobre" (sobre cerrado) → "pregunta" (sobre abierto) → "respuesta" (se muestra la fecha)
