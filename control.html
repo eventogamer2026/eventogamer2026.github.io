@@ -101,6 +101,11 @@ code{overflow-wrap:anywhere}
       <div id="evento"></div>
     </section>
     <section class="card" style="margin-top:16px">
+      <h2>Agenda de la noche</h2>
+      <p class="msg">Tocá cada actividad cuando termine: en la portada se pone en gris. Tocala de nuevo para desmarcarla.</p>
+      <div class="secs" id="agenda"></div>
+    </section>
+    <section class="card" style="margin-top:16px">
       <h2>Votaciones</h2>
       <div id="vts"></div>
     </section>
@@ -122,7 +127,7 @@ code{overflow-wrap:anywhere}
     </section>
     <section class="card" style="margin-top:16px">
       <h2>La tele</h2>
-      <p class="msg">En el navegador de la tele abrí <code>eventogamer2026.github.io/tv.html</code> y tocá «Pantalla completa». No hace falta iniciar sesión ahí.</p>
+      <p class="msg">En el navegador de la tele abrí <code>eventogamer2026.github.io/tv.html</code>. Arranca sola; si el control remoto lo permite, apretá OK para pantalla completa. No hace falta iniciar sesión ahí.</p>
       <div class="row"><span class="msg" id="who"></span><button class="btn" id="logout">Salir</button></div>
     </section>
   </div>
@@ -140,6 +145,7 @@ import { AMIGOS, EQUIPOS, normalizarEvento, sortearEquipos } from "./evento.js?v
 import { montarAdivina } from "./control-adivina.js?v=6";
 import { montarMarcador } from "./control-marcador.js?v=4";
 import { montarDesafio } from "./control-desafio.js?v=10";
+import { AGENDA, hechosDe } from "./agenda.js?v=1";
 
 const $ = id => document.getElementById(id);
 const ITEMS = { disfraz: DISFRACES, sticker: STICKERS };
@@ -194,7 +200,19 @@ function pintarVotacion(v){
   rev.querySelectorAll("[data-r]").forEach(b => { const n = +b.dataset.r; b.disabled = n !== r + 1; b.classList.toggle("pri", n === r + 1); b.textContent = (n <= r ? "✓ " : "") + `Mostrar ${4 - n}° puesto`; });
 }
 
+let hechos = {};
+const agRef = () => doc(db, "control", "agenda");
+function pintarAgenda(){
+  $("agenda").innerHTML = AGENDA.map(a => `<button class="sec${hechos[a.id] ? " on" : ""}" data-ag="${a.id}"><b>${hechos[a.id] ? "✓ " : ""}${a.texto}</b><small>${a.real}</small></button>`).join("");
+}
+document.addEventListener("click", async evt => {
+  const b = evt.target.closest("[data-ag]"); if (!b) return;
+  const id = b.dataset.ag;
+  try { await setDoc(agRef(), { hechos: { [id]: !hechos[id] } }, { merge: true }); say(""); }
+  catch (err){ say("No se pudo actualizar la agenda."); }
+});
 function escuchar(){
+  onSnapshot(agRef(), s => { hechos = hechosDe(s.exists() ? s.data() : null); pintarAgenda(); });
   onSnapshot(evRef, s => { ev = normalizarEvento(s.exists() ? s.data() : null); pintarEvento(); });
   onSnapshot(tv, s => { actual = s.exists() ? s.data().seccion : "inicio"; pintarSecciones(); });
   VOTS.forEach(({ votacion: v }) => {

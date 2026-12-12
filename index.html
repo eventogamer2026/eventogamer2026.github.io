@@ -19,6 +19,23 @@ body{margin:0;color:var(--ink);font:17px/1.5 "Work Sans",system-ui,sans-serif;ov
   background:radial-gradient(1200px 600px at 50% -10%,#f7f2e7,transparent 70%),var(--paper)}
 main{max-width:1500px;margin:0 auto;padding:clamp(18px,3vw,40px) max(4vw,16px) clamp(24px,4vw,48px);display:grid;gap:clamp(18px,2.6vw,32px)}
 header{text-align:center}
+/* Cabecera: agenda de la noche a los costados del título */
+.cabeza{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:clamp(14px,2vw,36px)}
+.agenda{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,max-content);gap:clamp(6px,.8vw,12px)}
+.agenda.izq{justify-self:start}
+.agenda.der{justify-self:end}
+.agenda.izq,.agenda.der{grid-template-columns:repeat(2,minmax(max-content,1fr))}
+.agenda.der li:last-child{grid-column:1/-1;justify-self:center;width:calc(50% - clamp(6px,.8vw,12px) / 2)}
+body.tv .agenda.der li:last-child{width:calc(50% - .4vw)}
+.agenda li{display:flex;align-items:center;justify-content:center;gap:.55em;padding:.5em .9em .5em .6em;border:1.5px solid var(--ink);border-radius:12px;background:#fffaf0;box-shadow:0 3px 0 var(--ink);font:700 clamp(13px,1.05vw,17px)/1.1 "Work Sans",sans-serif;color:var(--ink);white-space:nowrap;transition:all .4s}
+.agenda li img{width:1.6em;height:1.6em;flex:none;object-fit:contain}
+.agenda .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.agenda li.hecho{background:#e2dccf;border-color:#b3aa98;color:#9a917f;box-shadow:none;transform:translateY(3px)}
+.agenda li.hecho img{opacity:.35}
+body.tv .agenda{gap:1vh .8vw}
+body.tv .agenda li{font-size:min(1.7vh,.9vw);padding:1vh .9vw 1vh .6vw;border-radius:1.4vh}
+body.tv .cabeza{gap:1.6vw}
+@media(max-width:900px){.cabeza{grid-template-columns:minmax(0,1fr)}.cabeza .titulo{order:-1}.agenda.izq,.agenda.der{justify-self:center}}
 .kick{display:inline-flex;align-items:center;gap:14px;font-weight:700;font-size:13px;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);margin:0}
 .kick::before,.kick::after{content:"";width:46px;height:1px;background:var(--gold)}
 h1{font:400 clamp(46px,7.4vw,112px)/1 "DM Serif Display",Georgia,serif;margin:10px 0 0;letter-spacing:-.01em;text-wrap:balance}
@@ -40,7 +57,7 @@ a.item:focus-visible{box-shadow:inset 0 0 0 3px var(--gold)}
 .item.soon .go{color:#a49c8e}
 /* En la tele (dentro de tv.html) todo entra en una pantalla */
 body.tv main{height:100vh;max-width:none;padding:3vh 4vw;gap:2.4vh;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden}
-body.tv h1{font-size:11vh;margin-top:.6vh}
+body.tv h1{font-size:min(8.6vh,4.6vw);margin-top:.6vh}
 body.tv .kick{font-size:1.6vh}
 body.tv .foto{display:flex;flex-direction:column;justify-self:center;width:100vw;margin:0 -4vw;min-height:0}
 body.tv .foto img{flex:1;min-height:0;height:100%;aspect-ratio:auto;object-fit:contain}
@@ -117,9 +134,13 @@ body.tv .equipos .amigo{font-size:3.2vh}
 </head>
 <body>
 <main>
-  <header>
-    <p class="kick">Fin de año 2026</p>
-    <h1>Polémica en el <em>Bar</em></h1>
+  <header class="cabeza">
+    <ul class="agenda izq" id="ag-izq" aria-label="Premios de la noche"></ul>
+    <div class="titulo">
+      <p class="kick">Fin de año 2026</p>
+      <h1>Polémica en el <em>Bar</em></h1>
+    </div>
+    <ul class="agenda der" id="ag-der" aria-label="Desafíos de la noche"></ul>
   </header>
 
   <figure class="foto">
@@ -146,6 +167,7 @@ import { getFirestore, doc, onSnapshot } from "https://www.gstatic.com/firebasej
 import { firebaseConfig } from "./config.js";
 import { AMIGOS, EQUIPOS, normalizarEvento } from "./evento.js?v=1";
 import { marcador } from "./marcador.js?v=3";
+import { AGENDA, hechosDe } from "./agenda.js?v=1";
 
 const $ = id => document.getElementById(id);
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -204,11 +226,20 @@ function sorteo(){
   timers.push(setTimeout(() => { $("final").textContent = "¡Equipos listos!"; }, t + (reduce ? 0 : 300)));
 }
 
+let hechos = {};
+function pintarAgenda(){
+  for (const lado of ["izq", "der"]){
+    $("ag-" + lado).innerHTML = AGENDA.filter(a => a.lado === lado).map(a =>
+      `<li class="${hechos[a.id] ? "hecho" : ""}"><img src="${a.icono}" alt="" aria-hidden="true">${esc(a.texto)}${hechos[a.id] ? `<span class="sr">(ya fue)</span>` : ""}</li>`).join("");
+  }
+}
+pintarAgenda();
 function pintar(){ pintarInicio(); sorteo(); }
 pintar();
 if (!String(firebaseConfig.apiKey).includes("PEGAR")){
   const db = getFirestore(initializeApp(firebaseConfig));
   onSnapshot(doc(db, "control", "evento"), s => { ev = normalizarEvento(s.exists() ? s.data() : null); pintar(); }, () => {});
+  onSnapshot(doc(db, "control", "agenda"), s => { hechos = hechosDe(s.exists() ? s.data() : null); pintarAgenda(); }, () => {});
   onSnapshot(doc(db, "juegos", "adivina"), s => { datos.adivina = s.exists() ? s.data() : null; pintarInicio(); }, () => {});
   onSnapshot(doc(db, "juegos", "apariencias"), s => { datos.apariencias = s.exists() ? s.data() : null; pintarInicio(); }, () => {});
 }
