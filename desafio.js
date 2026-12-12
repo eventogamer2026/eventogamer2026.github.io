@@ -10,8 +10,12 @@ export const PREGUNTAS = [
     opciones: ["Baron Zemo", "Black Manta", "Taskmaster", "Crossbones"], correcta: 1 },
   { emoji: "billete", texto: "¿Qué prócer aparece en el billete de 20.000 pesos argentinos?",
     opciones: ["Domingo Faustino Sarmiento", "Juan Bautista Alberdi", "Manuel Belgrano", "Martín Miguel de Güemes"], correcta: 1 },
+  { emoji: "cartas", texto: "Según el reglamento oficial del UNO, si al empezar se da vuelta un +4, ¿qué pasa?",
+    opciones: ["El primer jugador roba 4", "Se elige color y se sigue", "Se devuelve al mazo, se mezcla y se da vuelta otra", "El que reparte roba 4"], correcta: 2 },
   { bonus: true, emoji: "anillo", texto: "¿Cuál es la fecha exacta del gran casamiento gamer 2027?",
     respuesta: "19/03/2027", nota: "También se hubiese aceptado 05/09/27 como respuesta correcta" },
+  { emoji: "europa", texto: "¿Cuál de estos países forma parte de la Unión Europea?",
+    opciones: ["Suiza", "Noruega", "Islandia", "Chipre"], correcta: 3 },
   { emoji: "pelota", texto: "¿Cuál fue el resultado, tras el tiempo suplementario, de la final del Mundial 2006 entre Italia y Francia?",
     opciones: ["0-0", "1-1", "2-1 Italia", "1-0 Italia"], correcta: 1 },
   { emoji: "camara", texto: "¿Cuál es el total de publicaciones de Instagram de los 9 miembros de Polémica en el Bar combinados?",
@@ -28,6 +32,8 @@ export const ICONOS = {
   billete: "iconos/dinero.png",
   pelota: "iconos/pelota.png",
   camara: "iconos/instagram.png",
+  cartas: "iconos/cartas.png",
+  europa: "iconos/europa.png",
 };
 
 // Colores y formas al estilo Kahoot
